@@ -14,7 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      orders: {
+        Row: {
+          comprador: string
+          conta: string
+          created_at: string
+          custo: number
+          data: string
+          data_recebimento: string
+          endereco: string
+          id: number
+          id_amazon: string
+          id_shopee: string
+          pago: number
+          produto: string
+          rastreio: string
+          status: string
+          status_pag: string
+          taxa_r: number
+        }
+        Insert: {
+          comprador?: string
+          conta?: string
+          created_at?: string
+          custo?: number
+          data?: string
+          data_recebimento?: string
+          endereco?: string
+          id?: never
+          id_amazon?: string
+          id_shopee?: string
+          pago?: number
+          produto?: string
+          rastreio?: string
+          status?: string
+          status_pag?: string
+          taxa_r?: number
+        }
+        Update: {
+          comprador?: string
+          conta?: string
+          created_at?: string
+          custo?: number
+          data?: string
+          data_recebimento?: string
+          endereco?: string
+          id?: never
+          id_amazon?: string
+          id_shopee?: string
+          pago?: number
+          produto?: string
+          rastreio?: string
+          status?: string
+          status_pag?: string
+          taxa_r?: number
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          amazon: number
+          asin: string
+          created_at: string
+          fornecedor: number
+          id: number
+          link: string
+          name: string
+          taxa_r: number
+        }
+        Insert: {
+          amazon?: number
+          asin?: string
+          created_at?: string
+          fornecedor?: number
+          id?: never
+          link?: string
+          name: string
+          taxa_r?: number
+        }
+        Update: {
+          amazon?: number
+          asin?: string
+          created_at?: string
+          fornecedor?: number
+          id?: never
+          link?: string
+          name?: string
+          taxa_r?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
