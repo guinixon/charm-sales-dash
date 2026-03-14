@@ -5,7 +5,9 @@ import { ModalOverlay } from "./ModalOverlay";
 
 interface CalculatorProps {
   products: Product[];
-  setProducts: React.Dispatch<React.SetStateAction<Product[]>>;
+  addProduct: (p: Omit<Product, "id">) => Promise<void>;
+  updateProduct: (p: Product) => Promise<void>;
+  deleteProduct: (id: number) => Promise<void>;
 }
 
 const PRODUCT_FIELDS: [string, string, string][] = [
@@ -17,7 +19,7 @@ const PRODUCT_FIELDS: [string, string, string][] = [
   ["ASIN", "asin", "text"],
 ];
 
-export function Calculator({ products, setProducts }: CalculatorProps) {
+export function Calculator({ products, addProduct, updateProduct, deleteProduct }: CalculatorProps) {
   const empty = { name: "", fornecedor: "", amazon: "", taxaR: "", link: "", asin: "" };
   const [form, setForm] = useState<Record<string, string>>(empty);
   const [simMode, setSimMode] = useState<"margin" | "price">("margin");
@@ -46,30 +48,21 @@ export function Calculator({ products, setProducts }: CalculatorProps) {
     }
   }, [selectedProduct, simMode, simInput]);
 
-  const addProduct = () => {
+  const handleAdd = async () => {
     if (!form.name || !form.fornecedor) return;
-    setProducts((prev) => [
-      ...prev,
-      { ...form, id: Date.now(), fornecedor: +form.fornecedor, amazon: +form.amazon, taxaR: +form.taxaR } as unknown as Product,
-    ]);
+    await addProduct({ name: form.name, fornecedor: +form.fornecedor, amazon: +form.amazon, taxaR: +form.taxaR, link: form.link, asin: form.asin });
     setForm(empty);
   };
 
-  const saveEdit = () => {
+  const saveEdit = async () => {
     if (!editingProduct.name || !editingProduct.fornecedor) return;
-    setProducts((prev) =>
-      prev.map((p) =>
-        p.id === editingProduct.id
-          ? { ...editingProduct, fornecedor: +editingProduct.fornecedor, amazon: +editingProduct.amazon, taxaR: +editingProduct.taxaR }
-          : p
-      )
-    );
+    await updateProduct({ ...editingProduct, fornecedor: +editingProduct.fornecedor, amazon: +editingProduct.amazon, taxaR: +editingProduct.taxaR });
     setEditingProduct(null);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
-    setProducts((prev) => prev.filter((p) => p.id !== deleteTarget.id));
+    await deleteProduct(deleteTarget.id);
     if (selectedId === deleteTarget.id) setSelectedId(null);
     setDeleteTarget(null);
   };
@@ -110,7 +103,7 @@ export function Calculator({ products, setProducts }: CalculatorProps) {
         </div>
         <button
           className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg cursor-pointer text-sm font-semibold transition-all hover:opacity-85"
-          onClick={addProduct}
+          onClick={handleAdd}
         >
           Adicionar Produto
         </button>
