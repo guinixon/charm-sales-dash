@@ -6,10 +6,12 @@ import { OrderFormFields } from "./OrderFormFields";
 
 interface OrdersProps {
   orders: Order[];
-  setOrders: React.Dispatch<React.SetStateAction<Order[]>>;
+  addOrder: (o: Omit<Order, "id">) => Promise<void>;
+  updateOrder: (o: Order) => Promise<void>;
+  deleteOrder: (id: number) => Promise<void>;
 }
 
-export function Orders({ orders, setOrders }: OrdersProps) {
+export function Orders({ orders, addOrder, updateOrder, deleteOrder }: OrdersProps) {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState<any>(EMPTY_ORDER);
   const [editingOrder, setEditingOrder] = useState<any>(null);
@@ -27,26 +29,20 @@ export function Orders({ orders, setOrders }: OrdersProps) {
     [orders, filterStatus, filterPag]
   );
 
-  const addOrder = () => {
-    setOrders((prev) => [...prev, { ...form, id: Date.now(), pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR }]);
+  const handleAdd = async () => {
+    await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
     setForm(EMPTY_ORDER);
     setShowModal(false);
   };
 
-  const saveEdit = () => {
-    setOrders((prev) =>
-      prev.map((o) =>
-        o.id === editingOrder.id
-          ? { ...editingOrder, pago: +editingOrder.pago, custo: +editingOrder.custo, taxaR: +editingOrder.taxaR }
-          : o
-      )
-    );
+  const saveEdit = async () => {
+    await updateOrder({ ...editingOrder, pago: +editingOrder.pago, custo: +editingOrder.custo, taxaR: +editingOrder.taxaR });
     setEditingOrder(null);
   };
 
-  const confirmDelete = () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
-    setOrders((prev) => prev.filter((o) => o.id !== deleteTarget.id));
+    await deleteOrder(deleteTarget.id);
     setDeleteTarget(null);
   };
 
@@ -158,7 +154,7 @@ export function Orders({ orders, setOrders }: OrdersProps) {
           </div>
           <OrderFormFields form={form} setForm={setForm} />
           <div className="mt-6 flex gap-3">
-            <button className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={addOrder}>Salvar Pedido</button>
+            <button className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={handleAdd}>Salvar Pedido</button>
             <button className="bg-muted-foreground/10 border border-muted-foreground/25 text-muted-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={() => setShowModal(false)}>Cancelar</button>
           </div>
         </ModalOverlay>

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { INIT_PRODUCTS, INIT_ORDERS, type Product, type Order } from "@/lib/data";
+import { useProducts } from "@/hooks/useProducts";
+import { useOrders } from "@/hooks/useOrders";
 import { Calculator } from "@/components/Calculator";
 import { Orders } from "@/components/Orders";
 import { Financial } from "@/components/Financial";
@@ -14,8 +15,8 @@ const NAV_ITEMS = [
 
 const Index = () => {
   const [section, setSection] = useState("calculator");
-  const [products, setProducts] = useState<Product[]>(INIT_PRODUCTS);
-  const [orders, setOrders] = useState<Order[]>(INIT_ORDERS);
+  const { products, loading: loadingProducts, addProduct, updateProduct, deleteProduct } = useProducts();
+  const { orders, loading: loadingOrders, addOrder, updateOrder, deleteOrder } = useOrders();
 
   return (
     <div className="flex min-h-screen bg-background font-sans text-foreground">
@@ -54,8 +55,12 @@ const Index = () => {
 
       {/* Main */}
       <main className="ml-[220px] flex-1 p-8 min-h-screen" key={section}>
-        {section === "calculator" && <Calculator products={products} setProducts={setProducts} />}
-        {section === "orders" && <Orders orders={orders} setOrders={setOrders} />}
+        {section === "calculator" && (
+          <Calculator products={products} addProduct={addProduct} updateProduct={updateProduct} deleteProduct={deleteProduct} />
+        )}
+        {section === "orders" && (
+          <Orders orders={orders} addOrder={addOrder} updateOrder={updateOrder} deleteOrder={deleteOrder} />
+        )}
         {section === "financial" && <Financial orders={orders} />}
         {section === "cashflow" && <CashFlow orders={orders} />}
       </main>
