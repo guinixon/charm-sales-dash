@@ -1,0 +1,191 @@
+import { useState, useMemo } from "react";
+import { type Order, TRACKING_STATUSES, EMPTY_ORDER, fmt, calcOrderProfit, getTrackingStatus } from "@/lib/data";
+import { ConfirmDelete } from "./ConfirmDelete";
+import { ModalOverlay } from "./ModalOverlay";
+import { OrderFormFields } from "./OrderFormFields";
+
+interface OrdersProps {
+  orders: Order[];
+  setOrders: React.Dispatch<React.SetStateAction<Order[]>>;
+}
+
+export function Orders({ orders, setOrders }: OrdersProps) {
+  const [showModal, setShowModal] = useState(false);
+  const [form, setForm] = useState<any>(EMPTY_ORDER);
+  const [editingOrder, setEditingOrder] = useState<any>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Order | null>(null);
+  const [filterStatus, setFilterStatus] = useState("Todos");
+  const [filterPag, setFilterPag] = useState("Todos");
+
+  const filtered = useMemo(
+    () =>
+      orders.filter((o) => {
+        if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
+        if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
+        return true;
+      }),
+    [orders, filterStatus, filterPag]
+  );
+
+  const addOrder = () => {
+    setOrders((prev) => [...prev, { ...form, id: Date.now(), pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR }]);
+    setForm(EMPTY_ORDER);
+    setShowModal(false);
+  };
+
+  const saveEdit = () => {
+    setOrders((prev) =>
+      prev.map((o) =>
+        o.id === editingOrder.id
+          ? { ...editingOrder, pago: +editingOrder.pago, custo: +editingOrder.custo, taxaR: +editingOrder.taxaR }
+          : o
+      )
+    );
+    setEditingOrder(null);
+  };
+
+  const confirmDelete = () => {
+    if (!deleteTarget) return;
+    setOrders((prev) => prev.filter((o) => o.id !== deleteTarget.id));
+    setDeleteTarget(null);
+  };
+
+  return (
+    <div className="animate-fade-in">
+      <h1 className="text-xl font-bold text-foreground mb-1">Controle de Pedidos</h1>
+      <p className="text-sm text-muted-foreground mb-7">Shopee → Amazon — Acompanhamento completo por pedido</p>
+
+      <div className="flex gap-3 mb-5 items-center flex-wrap">
+        <button
+          className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85"
+          onClick={() => { setForm(EMPTY_ORDER); setShowModal(true); }}
+        >
+          + Adicionar Pedido
+        </button>
+        <div className="flex gap-2 ml-auto items-center">
+          <div>
+            <label className="text-xs text-muted-foreground mr-2 inline font-medium">Status Pedido:</label>
+            <select
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary inline-block w-auto"
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+            >
+              {["Todos", ...TRACKING_STATUSES.map((t) => t.value)].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-xs text-muted-foreground mr-2 inline font-medium">Pagamento:</label>
+            <select
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary inline-block w-auto"
+              value={filterPag}
+              onChange={(e) => setFilterPag(e.target.value)}
+            >
+              {["Todos", "Recebido", "Pendente"].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5 overflow-x-auto">
+        <table className="w-full border-collapse">
+          <thead>
+            <tr>
+              {["Data", "Conta", "ID Shopee", "Produto", "Status", "Rastreio", "Comprador", "Pago R$", "ID Amazon", "Custo R$", "Taxa R$", "Lucro R$", "Recebimento", "Pagamento", "Ações"].map((h) => (
+                <th key={h} className="text-left px-3.5 py-2.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground border-b border-border">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.map((o) => {
+              const lucro = calcOrderProfit(o);
+              const ts = getTrackingStatus(o.status);
+              return (
+                <tr key={o.id} className="hover:bg-foreground/[0.015]">
+                  <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.data}</td>
+                  <td className="px-3.5 py-3 text-[11px] font-mono border-b border-border/50">{o.conta}</td>
+                  <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.idShopee}</td>
+                  <td className="px-3.5 py-3 text-xs font-sans max-w-[140px] border-b border-border/50">{o.produto}</td>
+                  <td className="px-3.5 py-3 border-b border-border/50">
+                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${ts.bg} ${ts.color} border ${ts.border}`}>
+                      {o.status}
+                    </span>
+                  </td>
+                  <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.rastreio}</td>
+                  <td className="px-3.5 py-3 text-xs font-sans border-b border-border/50">{o.comprador}</td>
+                  <td className="px-3.5 py-3 text-sm font-mono text-muted-foreground border-b border-border/50">{fmt(o.pago)}</td>
+                  <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.idAmazon}</td>
+                  <td className="px-3.5 py-3 text-sm font-mono text-destructive border-b border-border/50">{fmt(o.custo)}</td>
+                  <td className="px-3.5 py-3 text-sm font-mono text-destructive border-b border-border/50">{fmt(o.taxaR)}</td>
+                  <td className="px-3.5 py-3 border-b border-border/50">
+                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${lucro >= 0 ? "bg-primary/10 text-profit border border-primary/20" : "bg-destructive/10 text-loss border border-destructive/20"}`}>
+                      {lucro >= 0 ? "+" : ""}{fmt(lucro)}
+                    </span>
+                  </td>
+                  <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.dataRecebimento}</td>
+                  <td className="px-3.5 py-3 border-b border-border/50">
+                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${o.statusPag === "Recebido" ? "bg-primary/10 text-profit border border-primary/20" : "bg-warning/10 text-warning border border-warning/20"}`}>
+                      {o.statusPag}
+                    </span>
+                  </td>
+                  <td className="px-3.5 py-3 border-b border-border/50 whitespace-nowrap">
+                    <div className="flex gap-1.5">
+                      <button className="bg-warning/10 border border-warning/25 text-warning px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer hover:opacity-85" onClick={() => setEditingOrder({ ...o })}>✏️</button>
+                      <button className="bg-destructive/10 border border-destructive/25 text-destructive px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer hover:opacity-85" onClick={() => setDeleteTarget(o)}>🗑️</button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        {filtered.length === 0 && (
+          <div className="text-center py-8 text-muted-foreground">Nenhum pedido encontrado com os filtros aplicados.</div>
+        )}
+      </div>
+
+      {/* Add Modal */}
+      {showModal && (
+        <ModalOverlay onClose={() => setShowModal(false)}>
+          <div className="flex justify-between items-center mb-6">
+            <div className="text-lg font-bold">➕ Novo Pedido</div>
+            <button className="bg-transparent border-none text-muted-foreground cursor-pointer text-xl" onClick={() => setShowModal(false)}>✕</button>
+          </div>
+          <OrderFormFields form={form} setForm={setForm} />
+          <div className="mt-6 flex gap-3">
+            <button className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={addOrder}>Salvar Pedido</button>
+            <button className="bg-muted-foreground/10 border border-muted-foreground/25 text-muted-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={() => setShowModal(false)}>Cancelar</button>
+          </div>
+        </ModalOverlay>
+      )}
+
+      {/* Edit Modal */}
+      {editingOrder && (
+        <ModalOverlay onClose={() => setEditingOrder(null)}>
+          <div className="flex justify-between items-center mb-6">
+            <div className="text-lg font-bold">✏️ Editar Pedido — <span className="text-primary text-sm">{editingOrder.idShopee}</span></div>
+            <button className="bg-transparent border-none text-muted-foreground cursor-pointer text-xl" onClick={() => setEditingOrder(null)}>✕</button>
+          </div>
+          <OrderFormFields form={editingOrder} setForm={setEditingOrder} />
+          <div className="mt-6 flex gap-3">
+            <button className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={saveEdit}>Salvar Alterações</button>
+            <button className="bg-muted-foreground/10 border border-muted-foreground/25 text-muted-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={() => setEditingOrder(null)}>Cancelar</button>
+          </div>
+        </ModalOverlay>
+      )}
+
+      {deleteTarget && (
+        <ConfirmDelete
+          message={<>Tem certeza que deseja excluir o pedido <strong className="text-foreground">{deleteTarget.idShopee}</strong> de <strong className="text-foreground">{deleteTarget.comprador}</strong>? Esta ação não pode ser desfeita.</>}
+          onConfirm={confirmDelete}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
+    </div>
+  );
+}
