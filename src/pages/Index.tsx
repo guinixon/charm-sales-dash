@@ -1,12 +1,64 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { useState } from "react";
+import { INIT_PRODUCTS, INIT_ORDERS, type Product, type Order } from "@/lib/data";
+import { Calculator } from "@/components/Calculator";
+import { Orders } from "@/components/Orders";
+import { Financial } from "@/components/Financial";
+import { CashFlow } from "@/components/CashFlow";
+
+const NAV_ITEMS = [
+  { id: "calculator", icon: "📦", label: "Calculadora" },
+  { id: "orders", icon: "📋", label: "Pedidos" },
+  { id: "financial", icon: "💰", label: "Financeiro" },
+  { id: "cashflow", icon: "🌊", label: "Fluxo de Caixa" },
+];
 
 const Index = () => {
+  const [section, setSection] = useState("calculator");
+  const [products, setProducts] = useState<Product[]>(INIT_PRODUCTS);
+  const [orders, setOrders] = useState<Order[]>(INIT_ORDERS);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <div className="flex min-h-screen bg-background font-sans text-foreground">
+      {/* Sidebar */}
+      <div className="w-[220px] bg-card border-r border-border flex flex-col fixed top-0 left-0 h-screen z-[100] shadow-[4px_0_24px_rgba(0,0,0,0.4)]">
+        <div className="px-5 pt-7 pb-6 border-b border-border">
+          <div className="text-[13px] font-bold tracking-[0.12em] uppercase text-primary mb-0.5">MktPlace</div>
+          <div className="text-[10px] text-muted-foreground/50 tracking-[0.06em]">GESTÃO DE VENDAS</div>
+        </div>
+        <nav className="flex-1 p-3 flex flex-col gap-1">
+          {NAV_ITEMS.map((item) => {
+            const active = section === item.id;
+            return (
+              <div
+                key={item.id}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg cursor-pointer text-[13px] transition-all border ${
+                  active
+                    ? "bg-primary/10 text-primary border-primary/20 font-semibold"
+                    : "text-muted-foreground border-transparent hover:bg-muted/50"
+                }`}
+                onClick={() => setSection(item.id)}
+              >
+                <span className="text-base w-5 text-center">{item.icon}</span>
+                <span>{item.label}</span>
+              </div>
+            );
+          })}
+        </nav>
+        <div className="px-5 py-4 border-t border-border">
+          <div className="text-[10px] text-muted-foreground/30 tracking-[0.06em]">
+            AMAZON · SHOPEE<br />
+            <span className="text-primary">● </span>Sistema Ativo
+          </div>
+        </div>
       </div>
+
+      {/* Main */}
+      <main className="ml-[220px] flex-1 p-8 min-h-screen" key={section}>
+        {section === "calculator" && <Calculator products={products} setProducts={setProducts} />}
+        {section === "orders" && <Orders orders={orders} setOrders={setOrders} />}
+        {section === "financial" && <Financial orders={orders} />}
+        {section === "cashflow" && <CashFlow orders={orders} />}
+      </main>
     </div>
   );
 };
