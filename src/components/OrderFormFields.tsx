@@ -26,7 +26,6 @@ export function OrderFormFields({ form, setForm, products }: OrderFormFieldsProp
                       pago: selected.amazon,
                       custo: selected.fornecedor,
                       taxaR: selected.taxaR,
-                      idAmazon: selected.asin,
                     }),
                   }));
                 }}

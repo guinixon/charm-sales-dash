@@ -88,7 +88,7 @@ export const ORDER_FIELDS: [string, keyof Order, string][] = [
   ["Nome do Comprador", "comprador", "text"],
   ["Endereço", "endereco", "text"],
   ["Preço Pago (R$)", "pago", "number"],
-  ["ID Produto (Amazon)", "idAmazon", "text"],
+  ["ID Pedido (Amazon)", "idAmazon", "text"],
   ["Custo do Produto (R$)", "custo", "number"],
   ["Taxa Amazon (R$)", "taxaR", "number"],
   ["Data Prev. Recebimento", "dataRecebimento", "date"],
