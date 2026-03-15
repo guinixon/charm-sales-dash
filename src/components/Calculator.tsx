@@ -130,8 +130,19 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
                 <tr key={p.id} className={`hover:bg-foreground/[0.015] ${selectedId === p.id ? "bg-primary/[0.04]" : ""}`}>
                   <td className="px-3.5 py-3 text-sm font-medium font-sans max-w-[180px] border-b border-border/50">{p.name}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{p.asin}</td>
-                  <td className="px-3.5 py-3 text-sm font-mono border-b border-border/50">{fmt(p.fornecedor)}</td>
-                  <td className="px-3.5 py-3 text-sm font-mono border-b border-border/50">{fmt(p.amazon)}</td>
+                  <td
+                    className="px-3.5 py-3 text-sm font-mono border-b border-border/50 cursor-pointer hover:text-primary transition-colors"
+                    title={p.link ? "Clique para copiar link do fornecedor" : ""}
+                    onClick={() => {
+                      if (p.link) {
+                        navigator.clipboard.writeText(p.link);
+                        import("sonner").then(({ toast }) => toast.success("Link do fornecedor copiado!"));
+                      }
+                    }}
+                  >
+                    {fmt(p.fornecedor)}
+                  </td>
+                  <td className={`px-3.5 py-3 text-sm font-mono border-b border-border/50 ${p.amazon < precoMin ? "text-destructive font-semibold" : ""}`}>{fmt(p.amazon)}</td>
                   <td className="px-3.5 py-3 text-sm font-mono text-destructive border-b border-border/50">
                     <div>{fmt(taxaR)}</div>
                     <div className="text-[10px] text-destructive/70 mt-0.5">

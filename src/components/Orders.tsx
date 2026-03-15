@@ -176,7 +176,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
             <div className="text-lg font-bold">✏️ Editar Pedido — <span className="text-primary text-sm">{editingOrder.idShopee}</span></div>
             <button className="bg-transparent border-none text-muted-foreground cursor-pointer text-xl" onClick={() => setEditingOrder(null)}>✕</button>
           </div>
-          <OrderFormFields form={editingOrder} setForm={setEditingOrder} />
+          <OrderFormFields form={editingOrder} setForm={setEditingOrder} products={products} />
           <div className="mt-6 flex gap-3">
             <button className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={saveEdit}>Salvar Alterações</button>
             <button className="bg-muted-foreground/10 border border-muted-foreground/25 text-muted-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={() => setEditingOrder(null)}>Cancelar</button>
