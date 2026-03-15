@@ -17,7 +17,19 @@ export function OrderFormFields({ form, setForm, products }: OrderFormFieldsProp
               <select
                 className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
                 value={form[key] ?? ""}
-                onChange={(e) => setForm((f: any) => ({ ...f, [key]: e.target.value }))}
+                onChange={(e) => {
+                  const selected = products.find((p) => p.name === e.target.value);
+                  setForm((f: any) => ({
+                    ...f,
+                    produto: e.target.value,
+                    ...(selected && {
+                      pago: selected.amazon,
+                      custo: selected.fornecedor,
+                      taxaR: selected.taxaR,
+                      idAmazon: selected.asin,
+                    }),
+                  }));
+                }}
               >
                 <option value="">Selecione um produto</option>
                 {products.map((p) => (
