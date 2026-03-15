@@ -1,15 +1,27 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { type Order, fmt, calcOrderProfit } from "@/lib/data";
+import { toast } from "@/hooks/use-toast";
 
 interface CashFlowProps {
   orders: Order[];
 }
 
 export function CashFlow({ orders }: CashFlowProps) {
-  const [saldoInicial, setSaldoInicial] = useState(5000);
-  const [meta, setMeta] = useState("");
+  const [saldoInicial, setSaldoInicial] = useState(() => {
+    const saved = localStorage.getItem("cashflow_saldoInicial");
+    return saved ? +saved : 5000;
+  });
+  const [meta, setMeta] = useState(() => localStorage.getItem("cashflow_meta") || "");
   const [periodoTipo, setPeriodoTipo] = useState<"dia" | "mes" | "ano">("mes");
   const [periodoQtd, setPeriodoQtd] = useState(3);
+  const [hasUnsaved, setHasUnsaved] = useState(false);
+
+  const handleSave = () => {
+    localStorage.setItem("cashflow_saldoInicial", String(saldoInicial));
+    localStorage.setItem("cashflow_meta", meta);
+    setHasUnsaved(false);
+    toast({ title: "Salvo!", description: "Configurações do fluxo de caixa salvas." });
+  };
 
   const { recebido, aReceber } = useMemo(() => {
     let recebido = 0, aReceber = 0;
@@ -65,7 +77,19 @@ export function CashFlow({ orders }: CashFlowProps) {
   return (
     <div className="animate-fade-in">
       <h1 className="text-xl font-bold text-foreground mb-1">Fluxo de Caixa</h1>
-      <p className="text-sm text-muted-foreground mb-7">Projeção, controle e metas do fluxo financeiro</p>
+       <p className="text-sm text-muted-foreground mb-7">Projeção, controle e metas do fluxo financeiro</p>
+
+      {hasUnsaved && (
+        <div className="mb-4 flex items-center gap-3">
+          <button
+            onClick={handleSave}
+            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+          >
+            💾 Salvar Alterações
+          </button>
+          <span className="text-xs text-muted-foreground">Você tem alterações não salvas</span>
+        </div>
+      )}
 
       {/* Top metrics */}
       <div className="grid grid-cols-4 gap-4 mb-6">
@@ -75,7 +99,7 @@ export function CashFlow({ orders }: CashFlowProps) {
             type="number"
             className="text-[22px] font-bold font-mono text-muted-foreground bg-transparent border-b border-dashed border-muted-foreground/30 outline-none w-full p-0 focus:border-primary transition-colors"
             value={saldoInicial}
-            onChange={(e) => setSaldoInicial(+e.target.value)}
+            onChange={(e) => { setSaldoInicial(+e.target.value); setHasUnsaved(true); }}
             placeholder="0.00"
           />
         </div>
@@ -116,7 +140,7 @@ export function CashFlow({ orders }: CashFlowProps) {
               className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
               value={meta}
               placeholder="Ex: 10000"
-              onChange={(e) => setMeta(e.target.value)}
+              onChange={(e) => { setMeta(e.target.value); setHasUnsaved(true); }}
             />
             {metaVal > 0 && !metaAtingida && (
               <div className="mt-1 text-[11px] font-mono text-destructive">Faltam {fmt(faltaMeta)} para a meta</div>
