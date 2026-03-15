@@ -99,7 +99,7 @@ export function CashFlow({ orders }: CashFlowProps) {
             type="number"
             className="text-[22px] font-bold font-mono text-muted-foreground bg-transparent border-b border-dashed border-muted-foreground/30 outline-none w-full p-0 focus:border-primary transition-colors"
             value={saldoInicial}
-            onChange={(e) => setSaldoInicial(+e.target.value)}
+            onChange={(e) => { setSaldoInicial(+e.target.value); setHasUnsaved(true); }}
             placeholder="0.00"
           />
         </div>
