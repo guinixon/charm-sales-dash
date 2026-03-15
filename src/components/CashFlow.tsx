@@ -7,10 +7,21 @@ interface CashFlowProps {
 }
 
 export function CashFlow({ orders }: CashFlowProps) {
-  const [saldoInicial, setSaldoInicial] = useState(5000);
-  const [meta, setMeta] = useState("");
+  const [saldoInicial, setSaldoInicial] = useState(() => {
+    const saved = localStorage.getItem("cashflow_saldoInicial");
+    return saved ? +saved : 5000;
+  });
+  const [meta, setMeta] = useState(() => localStorage.getItem("cashflow_meta") || "");
   const [periodoTipo, setPeriodoTipo] = useState<"dia" | "mes" | "ano">("mes");
   const [periodoQtd, setPeriodoQtd] = useState(3);
+  const [hasUnsaved, setHasUnsaved] = useState(false);
+
+  const handleSave = () => {
+    localStorage.setItem("cashflow_saldoInicial", String(saldoInicial));
+    localStorage.setItem("cashflow_meta", meta);
+    setHasUnsaved(false);
+    toast({ title: "Salvo!", description: "Configurações do fluxo de caixa salvas." });
+  };
 
   const { recebido, aReceber } = useMemo(() => {
     let recebido = 0, aReceber = 0;
