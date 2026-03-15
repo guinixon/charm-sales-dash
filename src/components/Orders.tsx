@@ -12,7 +12,7 @@ interface OrdersProps {
   products: Product[];
 }
 
-export function Orders({ orders, addOrder, updateOrder, deleteOrder }: OrdersProps) {
+export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }: OrdersProps) {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState<any>(EMPTY_ORDER);
   const [editingOrder, setEditingOrder] = useState<any>(null);
