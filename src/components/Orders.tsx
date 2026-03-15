@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { type Order, TRACKING_STATUSES, EMPTY_ORDER, fmt, calcOrderProfit, getTrackingStatus } from "@/lib/data";
+import { type Order, type Product, TRACKING_STATUSES, EMPTY_ORDER, fmt, calcOrderProfit, getTrackingStatus } from "@/lib/data";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { ModalOverlay } from "./ModalOverlay";
 import { OrderFormFields } from "./OrderFormFields";
@@ -9,6 +9,7 @@ interface OrdersProps {
   addOrder: (o: Omit<Order, "id">) => Promise<void>;
   updateOrder: (o: Order) => Promise<void>;
   deleteOrder: (id: number) => Promise<void>;
+  products: Product[];
 }
 
 export function Orders({ orders, addOrder, updateOrder, deleteOrder }: OrdersProps) {
