@@ -59,7 +59,7 @@ const Index = () => {
           <Calculator products={products} addProduct={addProduct} updateProduct={updateProduct} deleteProduct={deleteProduct} />
         )}
         {section === "orders" && (
-          <Orders orders={orders} addOrder={addOrder} updateOrder={updateOrder} deleteOrder={deleteOrder} />
+          <Orders orders={orders} addOrder={addOrder} updateOrder={updateOrder} deleteOrder={deleteOrder} products={products} />
         )}
         {section === "financial" && <Financial orders={orders} />}
         {section === "cashflow" && <CashFlow orders={orders} />}

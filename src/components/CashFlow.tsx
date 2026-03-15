@@ -73,9 +73,10 @@ export function CashFlow({ orders }: CashFlowProps) {
           <div className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-2">Saldo Inicial</div>
           <input
             type="number"
-            className="text-[22px] font-bold font-mono text-muted-foreground bg-transparent border-none outline-none w-full p-0"
+            className="text-[22px] font-bold font-mono text-muted-foreground bg-transparent border-b border-dashed border-muted-foreground/30 outline-none w-full p-0 focus:border-primary transition-colors"
             value={saldoInicial}
             onChange={(e) => setSaldoInicial(+e.target.value)}
+            placeholder="0.00"
           />
         </div>
         <div className="bg-card border border-border rounded-xl p-5">

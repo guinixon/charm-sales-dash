@@ -38,7 +38,7 @@ export const calcProduct = (p: Product) => {
   const lucroR = p.amazon - p.fornecedor - taxaR;
   const margemR = p.amazon > 0 ? lucroR / p.amazon : 0;
   const taxaPct = p.amazon > 0 ? taxaR / p.amazon : 0;
-  const precoMin = (1 - taxaPct - 0.20) > 0 ? p.fornecedor / (1 - taxaPct - 0.20) : 0;
+  const precoMin = p.fornecedor * 1.3;
   return { taxaR, lucroR, margemR, precoMin, taxaPct };
 };
 

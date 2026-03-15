@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { type Order, TRACKING_STATUSES, EMPTY_ORDER, fmt, calcOrderProfit, getTrackingStatus } from "@/lib/data";
+import { type Order, type Product, TRACKING_STATUSES, EMPTY_ORDER, fmt, calcOrderProfit, getTrackingStatus } from "@/lib/data";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { ModalOverlay } from "./ModalOverlay";
 import { OrderFormFields } from "./OrderFormFields";
@@ -9,9 +9,10 @@ interface OrdersProps {
   addOrder: (o: Omit<Order, "id">) => Promise<void>;
   updateOrder: (o: Order) => Promise<void>;
   deleteOrder: (id: number) => Promise<void>;
+  products: Product[];
 }
 
-export function Orders({ orders, addOrder, updateOrder, deleteOrder }: OrdersProps) {
+export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }: OrdersProps) {
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState<any>(EMPTY_ORDER);
   const [editingOrder, setEditingOrder] = useState<any>(null);
@@ -108,9 +109,17 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder }: OrdersPro
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.idShopee}</td>
                   <td className="px-3.5 py-3 text-xs font-sans max-w-[140px] border-b border-border/50">{o.produto}</td>
                   <td className="px-3.5 py-3 border-b border-border/50">
-                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${ts.bg} ${ts.color} border ${ts.border}`}>
-                      {o.status}
-                    </span>
+                    <select
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border outline-none cursor-pointer ${ts.bg} ${ts.color} ${ts.border}`}
+                      value={o.status}
+                      onChange={async (e) => {
+                        await updateOrder({ ...o, status: e.target.value });
+                      }}
+                    >
+                      {TRACKING_STATUSES.map((s) => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
+                      ))}
+                    </select>
                   </td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.rastreio}</td>
                   <td className="px-3.5 py-3 text-xs font-sans border-b border-border/50">{o.comprador}</td>
@@ -152,7 +161,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder }: OrdersPro
             <div className="text-lg font-bold">➕ Novo Pedido</div>
             <button className="bg-transparent border-none text-muted-foreground cursor-pointer text-xl" onClick={() => setShowModal(false)}>✕</button>
           </div>
-          <OrderFormFields form={form} setForm={setForm} />
+          <OrderFormFields form={form} setForm={setForm} products={products} />
           <div className="mt-6 flex gap-3">
             <button className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={handleAdd}>Salvar Pedido</button>
             <button className="bg-muted-foreground/10 border border-muted-foreground/25 text-muted-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={() => setShowModal(false)}>Cancelar</button>
@@ -167,7 +176,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder }: OrdersPro
             <div className="text-lg font-bold">✏️ Editar Pedido — <span className="text-primary text-sm">{editingOrder.idShopee}</span></div>
             <button className="bg-transparent border-none text-muted-foreground cursor-pointer text-xl" onClick={() => setEditingOrder(null)}>✕</button>
           </div>
-          <OrderFormFields form={editingOrder} setForm={setEditingOrder} />
+          <OrderFormFields form={editingOrder} setForm={setEditingOrder} products={products} />
           <div className="mt-6 flex gap-3">
             <button className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={saveEdit}>Salvar Alterações</button>
             <button className="bg-muted-foreground/10 border border-muted-foreground/25 text-muted-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85" onClick={() => setEditingOrder(null)}>Cancelar</button>
