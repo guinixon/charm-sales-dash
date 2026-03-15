@@ -140,7 +140,7 @@ export function CashFlow({ orders }: CashFlowProps) {
               className="w-full bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
               value={meta}
               placeholder="Ex: 10000"
-              onChange={(e) => setMeta(e.target.value)}
+              onChange={(e) => { setMeta(e.target.value); setHasUnsaved(true); }}
             />
             {metaVal > 0 && !metaAtingida && (
               <div className="mt-1 text-[11px] font-mono text-destructive">Faltam {fmt(faltaMeta)} para a meta</div>
