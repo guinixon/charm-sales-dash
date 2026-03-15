@@ -77,7 +77,19 @@ export function CashFlow({ orders }: CashFlowProps) {
   return (
     <div className="animate-fade-in">
       <h1 className="text-xl font-bold text-foreground mb-1">Fluxo de Caixa</h1>
-      <p className="text-sm text-muted-foreground mb-7">Projeção, controle e metas do fluxo financeiro</p>
+       <p className="text-sm text-muted-foreground mb-7">Projeção, controle e metas do fluxo financeiro</p>
+
+      {hasUnsaved && (
+        <div className="mb-4 flex items-center gap-3">
+          <button
+            onClick={handleSave}
+            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+          >
+            💾 Salvar Alterações
+          </button>
+          <span className="text-xs text-muted-foreground">Você tem alterações não salvas</span>
+        </div>
+      )}
 
       {/* Top metrics */}
       <div className="grid grid-cols-4 gap-4 mb-6">
