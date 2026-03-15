@@ -108,9 +108,17 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder }: OrdersPro
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.idShopee}</td>
                   <td className="px-3.5 py-3 text-xs font-sans max-w-[140px] border-b border-border/50">{o.produto}</td>
                   <td className="px-3.5 py-3 border-b border-border/50">
-                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${ts.bg} ${ts.color} border ${ts.border}`}>
-                      {o.status}
-                    </span>
+                    <select
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border outline-none cursor-pointer ${ts.bg} ${ts.color} ${ts.border}`}
+                      value={o.status}
+                      onChange={async (e) => {
+                        await updateOrder({ ...o, status: e.target.value });
+                      }}
+                    >
+                      {TRACKING_STATUSES.map((s) => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
+                      ))}
+                    </select>
                   </td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.rastreio}</td>
                   <td className="px-3.5 py-3 text-xs font-sans border-b border-border/50">{o.comprador}</td>
