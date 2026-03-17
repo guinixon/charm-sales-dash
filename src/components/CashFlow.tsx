@@ -40,8 +40,13 @@ export function CashFlow({ orders }: CashFlowProps) {
     return saved ? +saved : 5000;
   });
   const [meta, setMeta] = useState(() => localStorage.getItem("cashflow_meta") || "");
-  const [periodoTipo, setPeriodoTipo] = useState<"dia" | "mes" | "ano">("mes");
-  const [periodoQtd, setPeriodoQtd] = useState(3);
+  const [periodoTipo, setPeriodoTipo] = useState<"dia" | "mes" | "ano">(() => {
+    return (localStorage.getItem("cashflow_periodoTipo") as "dia" | "mes" | "ano") || "mes";
+  });
+  const [periodoQtd, setPeriodoQtd] = useState(() => {
+    const saved = localStorage.getItem("cashflow_periodoQtd");
+    return saved ? +saved : 3;
+  });
   const [hasUnsaved, setHasUnsaved] = useState(false);
 
   const handleSave = () => {
