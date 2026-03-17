@@ -228,7 +228,45 @@ export function CashFlow({ orders }: CashFlowProps) {
           </div>
         </div>
 
-        {/* Projection result */}
+        {/* Lucro por Período */}
+        <div className="bg-background border border-border rounded-xl p-5 mb-6">
+          <div className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-4">
+            📊 Lucro por {periodoTipo === "dia" ? "Dia" : periodoTipo === "mes" ? "Mês" : "Ano"}
+          </div>
+          {lucroPorPeriodo.length === 0 ? (
+            <div className="text-sm text-muted-foreground/50">Nenhum pedido encontrado</div>
+          ) : (
+            <div className="space-y-2">
+              {lucroPorPeriodo.map(({ period, profit }) => {
+                const maxProfit = Math.max(...lucroPorPeriodo.map((p) => Math.abs(p.profit)), 1);
+                const pct = Math.min(100, (Math.abs(profit) / maxProfit) * 100);
+                return (
+                  <div key={period} className="flex items-center gap-3">
+                    <span className="text-xs font-mono text-muted-foreground w-16 shrink-0">
+                      {formatPeriodLabel(period, periodoTipo)}
+                    </span>
+                    <div className="flex-1 h-6 bg-secondary rounded overflow-hidden">
+                      <div
+                        className={`h-full rounded transition-all duration-500 ${profit >= 0 ? "bg-primary/60" : "bg-destructive/60"}`}
+                        style={{ width: `${pct}%` }}
+                      />
+                    </div>
+                    <span className={`text-xs font-mono font-semibold w-24 text-right ${profit >= 0 ? "text-primary" : "text-destructive"}`}>
+                      {fmt(profit)}
+                    </span>
+                  </div>
+                );
+              })}
+              <div className="flex justify-between pt-2 border-t border-border mt-3">
+                <span className="text-xs font-semibold text-muted-foreground">Total</span>
+                <span className="text-sm font-bold font-mono text-primary">
+                  {fmt(lucroPorPeriodo.reduce((s, p) => s + p.profit, 0))}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
         {metaVal > 0 && (
           <div className={`bg-background border rounded-xl p-5 ${metaAtingida || saldoAoFimPeriodo >= metaVal ? "border-primary/30" : "border-border"}`}>
             <div className="grid grid-cols-3 gap-5 mb-5">
