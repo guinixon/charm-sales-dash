@@ -1,9 +1,37 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { type Order, fmt, calcOrderProfit } from "@/lib/data";
 import { toast } from "@/hooks/use-toast";
 
 interface CashFlowProps {
   orders: Order[];
+}
+
+function groupProfitByPeriod(orders: Order[], tipo: "dia" | "mes" | "ano") {
+  const map: Record<string, number> = {};
+  orders.forEach((o) => {
+    if (!o.data) return;
+    let key: string;
+    if (tipo === "dia") key = o.data; // "2025-03-01"
+    else if (tipo === "mes") key = o.data.slice(0, 7); // "2025-03"
+    else key = o.data.slice(0, 4); // "2025"
+    map[key] = (map[key] || 0) + calcOrderProfit(o);
+  });
+  return Object.entries(map)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([period, profit]) => ({ period, profit }));
+}
+
+function formatPeriodLabel(period: string, tipo: "dia" | "mes" | "ano") {
+  if (tipo === "dia") {
+    const [, m, d] = period.split("-");
+    return `${d}/${m}`;
+  }
+  if (tipo === "mes") {
+    const [y, m] = period.split("-");
+    const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+    return `${meses[parseInt(m) - 1]}/${y.slice(2)}`;
+  }
+  return period;
 }
 
 export function CashFlow({ orders }: CashFlowProps) {
@@ -32,6 +60,11 @@ export function CashFlow({ orders }: CashFlowProps) {
     });
     return { recebido, aReceber };
   }, [orders]);
+
+  const lucroPorPeriodo = useMemo(
+    () => groupProfitByPeriod(orders, periodoTipo),
+    [orders, periodoTipo]
+  );
 
   const saldoAtual = saldoInicial + recebido;
   const saldoProjetado = saldoAtual + aReceber;
