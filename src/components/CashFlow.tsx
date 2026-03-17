@@ -199,7 +199,7 @@ export function CashFlow({ orders }: CashFlowProps) {
                       ? "bg-warning/10 border-warning text-warning shadow-sm"
                       : "bg-secondary border-border text-muted-foreground"
                   }`}
-                  onClick={() => setPeriodoTipo(val)}
+                  onClick={() => { setPeriodoTipo(val); setHasUnsaved(true); }}
                 >
                   {lbl}
                 </button>
