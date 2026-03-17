@@ -40,13 +40,20 @@ export function CashFlow({ orders }: CashFlowProps) {
     return saved ? +saved : 5000;
   });
   const [meta, setMeta] = useState(() => localStorage.getItem("cashflow_meta") || "");
-  const [periodoTipo, setPeriodoTipo] = useState<"dia" | "mes" | "ano">("mes");
-  const [periodoQtd, setPeriodoQtd] = useState(3);
+  const [periodoTipo, setPeriodoTipo] = useState<"dia" | "mes" | "ano">(() => {
+    return (localStorage.getItem("cashflow_periodoTipo") as "dia" | "mes" | "ano") || "mes";
+  });
+  const [periodoQtd, setPeriodoQtd] = useState(() => {
+    const saved = localStorage.getItem("cashflow_periodoQtd");
+    return saved ? +saved : 3;
+  });
   const [hasUnsaved, setHasUnsaved] = useState(false);
 
   const handleSave = () => {
     localStorage.setItem("cashflow_saldoInicial", String(saldoInicial));
     localStorage.setItem("cashflow_meta", meta);
+    localStorage.setItem("cashflow_periodoTipo", periodoTipo);
+    localStorage.setItem("cashflow_periodoQtd", String(periodoQtd));
     setHasUnsaved(false);
     toast({ title: "Salvo!", description: "Configurações do fluxo de caixa salvas." });
   };
@@ -192,7 +199,7 @@ export function CashFlow({ orders }: CashFlowProps) {
                       ? "bg-warning/10 border-warning text-warning shadow-sm"
                       : "bg-secondary border-border text-muted-foreground"
                   }`}
-                  onClick={() => setPeriodoTipo(val)}
+                  onClick={() => { setPeriodoTipo(val); setHasUnsaved(true); }}
                 >
                   {lbl}
                 </button>
@@ -212,7 +219,7 @@ export function CashFlow({ orders }: CashFlowProps) {
                       ? "bg-primary/10 border-primary text-primary shadow-sm"
                       : "bg-secondary border-border text-muted-foreground"
                   }`}
-                  onClick={() => setPeriodoQtd(n)}
+                  onClick={() => { setPeriodoQtd(n); setHasUnsaved(true); }}
                 >
                   {n}
                 </button>
@@ -222,7 +229,7 @@ export function CashFlow({ orders }: CashFlowProps) {
                 min="1"
                 className="bg-secondary border border-border rounded-lg px-2.5 py-[7px] text-[13px] font-mono outline-none focus:border-primary w-16"
                 value={periodoQtd}
-                onChange={(e) => setPeriodoQtd(Math.max(1, +e.target.value || 1))}
+                onChange={(e) => { setPeriodoQtd(Math.max(1, +e.target.value || 1)); setHasUnsaved(true); }}
               />
             </div>
           </div>
