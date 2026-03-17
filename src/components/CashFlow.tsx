@@ -229,7 +229,7 @@ export function CashFlow({ orders }: CashFlowProps) {
                 min="1"
                 className="bg-secondary border border-border rounded-lg px-2.5 py-[7px] text-[13px] font-mono outline-none focus:border-primary w-16"
                 value={periodoQtd}
-                onChange={(e) => setPeriodoQtd(Math.max(1, +e.target.value || 1))}
+                onChange={(e) => { setPeriodoQtd(Math.max(1, +e.target.value || 1)); setHasUnsaved(true); }}
               />
             </div>
           </div>
