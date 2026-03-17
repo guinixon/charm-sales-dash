@@ -219,7 +219,7 @@ export function CashFlow({ orders }: CashFlowProps) {
                       ? "bg-primary/10 border-primary text-primary shadow-sm"
                       : "bg-secondary border-border text-muted-foreground"
                   }`}
-                  onClick={() => setPeriodoQtd(n)}
+                  onClick={() => { setPeriodoQtd(n); setHasUnsaved(true); }}
                 >
                   {n}
                 </button>
