@@ -265,7 +265,7 @@ export function CashFlow({ orders }: CashFlowProps) {
                   {fmt(b.value)}
                 </div>
                 <div
-                  className={`w-full rounded-t-md transition-all duration-500 ${b.cls}/25 border ${(b as any).dashed ? "border-dashed" : ""} border-current`}
+                  className={`relative w-full rounded-t-md transition-all duration-500 ${b.cls}/25 border ${(b as any).dashed ? "border-dashed" : ""} border-current`}
                   style={{ height: h, color: `var(--tw-bg-opacity, 1)` }}
                 >
                   <div className={`absolute bottom-0 left-0 right-0 ${b.cls} rounded-b h-1.5`} />
