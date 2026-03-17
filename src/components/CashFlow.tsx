@@ -52,6 +52,8 @@ export function CashFlow({ orders }: CashFlowProps) {
   const handleSave = () => {
     localStorage.setItem("cashflow_saldoInicial", String(saldoInicial));
     localStorage.setItem("cashflow_meta", meta);
+    localStorage.setItem("cashflow_periodoTipo", periodoTipo);
+    localStorage.setItem("cashflow_periodoQtd", String(periodoQtd));
     setHasUnsaved(false);
     toast({ title: "Salvo!", description: "Configurações do fluxo de caixa salvas." });
   };
