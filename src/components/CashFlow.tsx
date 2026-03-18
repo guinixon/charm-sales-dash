@@ -136,6 +136,7 @@ export function CashFlow({ orders }: CashFlowProps) {
     { label: "Saldo Inicial", value: saldoInicial, cls: "bg-muted-foreground" },
     { label: "Já Recebido", value: recebido, cls: "bg-primary" },
     { label: "A Receber", value: aReceber, cls: "bg-warning" },
+    ...(totalDespesas > 0 ? [{ label: "Despesas", value: totalDespesas, cls: "bg-destructive" }] : []),
     { label: "Saldo Atual", value: saldoAtual, cls: "bg-violet-400" },
     { label: "Saldo Projetado", value: saldoProjetado, cls: "bg-sky-400" },
     ...(metaVal > 0 ? [{ label: "Meta", value: metaVal, cls: "bg-pink-400", dashed: true }] : []),
