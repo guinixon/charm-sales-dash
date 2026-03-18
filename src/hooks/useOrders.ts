@@ -19,6 +19,7 @@ const toOrder = (row: any): Order => ({
   taxaR: Number(row.taxa_r),
   dataRecebimento: row.data_recebimento,
   statusPag: row.status_pag,
+  createdAt: row.created_at,
 });
 
 const toRow = (o: Partial<Order>) => ({
