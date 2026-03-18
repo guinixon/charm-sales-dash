@@ -19,16 +19,26 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [deleteTarget, setDeleteTarget] = useState<Order | null>(null);
   const [filterStatus, setFilterStatus] = useState("Todos");
   const [filterPag, setFilterPag] = useState("Todos");
+  const [sortBy, setSortBy] = useState<"date" | "alpha">("date");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
-  const filtered = useMemo(
-    () =>
-      orders.filter((o) => {
-        if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
-        if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
-        return true;
-      }),
-    [orders, filterStatus, filterPag]
-  );
+  const filtered = useMemo(() => {
+    const list = orders.filter((o) => {
+      if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
+      if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
+      return true;
+    });
+    list.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === "date") {
+        cmp = a.data.localeCompare(b.data);
+      } else {
+        cmp = a.produto.localeCompare(b.produto, "pt-BR", { sensitivity: "base" });
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return list;
+  }, [orders, filterStatus, filterPag, sortBy, sortDir]);
 
   const handleAdd = async () => {
     await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
@@ -60,6 +70,24 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
           + Adicionar Pedido
         </button>
         <div className="flex gap-2 ml-auto items-center">
+          <div>
+            <label className="text-xs text-muted-foreground mr-2 inline font-medium">Ordenar:</label>
+            <select
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary inline-block w-auto"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "date" | "alpha")}
+            >
+              <option value="date">📅 Data</option>
+              <option value="alpha">🔤 Produto (A-Z)</option>
+            </select>
+          </div>
+          <button
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono cursor-pointer hover:border-primary transition-colors"
+            onClick={() => setSortDir(d => d === "asc" ? "desc" : "asc")}
+            title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+          >
+            {sortDir === "asc" ? "↑ Crescente" : "↓ Decrescente"}
+          </button>
           <div>
             <label className="text-xs text-muted-foreground mr-2 inline font-medium">Status Pedido:</label>
             <select
