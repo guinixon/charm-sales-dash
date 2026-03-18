@@ -163,7 +163,7 @@ export function CashFlow({ orders }: CashFlowProps) {
       )}
 
       {/* Top metrics */}
-      <div className="grid grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-5 gap-4 mb-6">
         <div className="bg-card border border-border rounded-xl p-5">
           <div className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-2">Saldo Inicial</div>
           <input
@@ -183,6 +183,10 @@ export function CashFlow({ orders }: CashFlowProps) {
           <div className="text-2xl font-bold font-mono text-warning">{fmt(aReceber)}</div>
         </div>
         <div className="bg-card border border-border rounded-xl p-5">
+          <div className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-2">Despesas Extras</div>
+          <div className="text-2xl font-bold font-mono text-destructive">{fmt(totalDespesas)}</div>
+        </div>
+        <div className="bg-card border border-border rounded-xl p-5">
           <div className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-2">Saldo Atual</div>
           <div className="text-2xl font-bold font-mono text-violet-400">{fmt(saldoAtual)}</div>
         </div>
@@ -192,6 +196,77 @@ export function CashFlow({ orders }: CashFlowProps) {
       <div className="bg-background border border-border rounded-xl p-5 mb-6 flex justify-between items-center">
         <div className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground">Saldo Projetado (com pendentes)</div>
         <div className="text-[28px] font-bold font-mono text-sky-400">{fmt(saldoProjetado)}</div>
+      </div>
+
+      {/* Despesas Adicionais */}
+      <div className="bg-card border border-border rounded-xl p-5 mb-6">
+        <div className="text-sm font-semibold text-muted-foreground mb-5 flex items-center gap-2">
+          💸 Despesas Adicionais
+          {despesas.length > 0 && (
+            <span className="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-destructive/10 text-destructive border border-destructive/20">
+              {despesas.length} despesa{despesas.length > 1 ? "s" : ""}
+            </span>
+          )}
+        </div>
+
+        {/* Add new expense */}
+        <div className="grid grid-cols-[1fr_120px_130px_auto] gap-3 mb-4">
+          <input
+            type="text"
+            placeholder="Descrição (ex: Aluguel, Embalagens...)"
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm outline-none focus:border-primary"
+            value={novaDespesa.descricao}
+            onChange={(e) => setNovaDespesa((p) => ({ ...p, descricao: e.target.value }))}
+            onKeyDown={(e) => e.key === "Enter" && addDespesa()}
+          />
+          <input
+            type="number"
+            placeholder="Valor (R$)"
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
+            value={novaDespesa.valor}
+            onChange={(e) => setNovaDespesa((p) => ({ ...p, valor: e.target.value }))}
+            onKeyDown={(e) => e.key === "Enter" && addDespesa()}
+          />
+          <input
+            type="date"
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
+            value={novaDespesa.data}
+            onChange={(e) => setNovaDespesa((p) => ({ ...p, data: e.target.value }))}
+          />
+          <button
+            type="button"
+            onClick={addDespesa}
+            className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
+          >
+            + Adicionar
+          </button>
+        </div>
+
+        {/* Expense list */}
+        {despesas.length === 0 ? (
+          <div className="text-sm text-muted-foreground/50 text-center py-4">Nenhuma despesa adicionada</div>
+        ) : (
+          <div className="space-y-2">
+            {despesas.map((d) => (
+              <div key={d.id} className="flex items-center gap-3 bg-background border border-border rounded-lg px-4 py-2.5">
+                <span className="text-xs font-mono text-muted-foreground w-20 shrink-0">{d.data}</span>
+                <span className="flex-1 text-sm text-foreground">{d.descricao}</span>
+                <span className="text-sm font-mono font-semibold text-destructive">{fmt(d.valor)}</span>
+                <button
+                  type="button"
+                  onClick={() => removeDespesa(d.id)}
+                  className="text-muted-foreground hover:text-destructive transition-colors text-xs px-2 py-1 rounded hover:bg-destructive/10"
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            <div className="flex justify-between pt-2 border-t border-border mt-3">
+              <span className="text-xs font-semibold text-muted-foreground">Total Despesas</span>
+              <span className="text-sm font-bold font-mono text-destructive">{fmt(totalDespesas)}</span>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Meta Section */}
