@@ -27,6 +27,22 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
+  const [sortBy, setSortBy] = useState<"alpha" | "id">("id");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+
+  const sortedProducts = useMemo(() => {
+    const list = [...products];
+    list.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === "alpha") {
+        cmp = a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" });
+      } else {
+        cmp = a.id - b.id;
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return list;
+  }, [products, sortBy, sortDir]);
 
   const selectedProduct = useMemo(
     () => products.find((p) => p.id === selectedId) || products[0],

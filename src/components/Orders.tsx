@@ -19,16 +19,26 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [deleteTarget, setDeleteTarget] = useState<Order | null>(null);
   const [filterStatus, setFilterStatus] = useState("Todos");
   const [filterPag, setFilterPag] = useState("Todos");
+  const [sortBy, setSortBy] = useState<"date" | "alpha">("date");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
 
-  const filtered = useMemo(
-    () =>
-      orders.filter((o) => {
-        if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
-        if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
-        return true;
-      }),
-    [orders, filterStatus, filterPag]
-  );
+  const filtered = useMemo(() => {
+    const list = orders.filter((o) => {
+      if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
+      if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
+      return true;
+    });
+    list.sort((a, b) => {
+      let cmp = 0;
+      if (sortBy === "date") {
+        cmp = a.data.localeCompare(b.data);
+      } else {
+        cmp = a.produto.localeCompare(b.produto, "pt-BR", { sensitivity: "base" });
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return list;
+  }, [orders, filterStatus, filterPag, sortBy, sortDir]);
 
   const handleAdd = async () => {
     await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
