@@ -71,6 +71,24 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
         </button>
         <div className="flex gap-2 ml-auto items-center">
           <div>
+            <label className="text-xs text-muted-foreground mr-2 inline font-medium">Ordenar:</label>
+            <select
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary inline-block w-auto"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "date" | "alpha")}
+            >
+              <option value="date">📅 Data</option>
+              <option value="alpha">🔤 Produto (A-Z)</option>
+            </select>
+          </div>
+          <button
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono cursor-pointer hover:border-primary transition-colors"
+            onClick={() => setSortDir(d => d === "asc" ? "desc" : "asc")}
+            title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+          >
+            {sortDir === "asc" ? "↑ Crescente" : "↓ Decrescente"}
+          </button>
+          <div>
             <label className="text-xs text-muted-foreground mr-2 inline font-medium">Status Pedido:</label>
             <select
               className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary inline-block w-auto"

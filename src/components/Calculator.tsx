@@ -127,7 +127,27 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
 
       {/* Products Table */}
       <div className="bg-card border border-border rounded-xl p-5 mb-6 overflow-x-auto">
-        <div className="text-sm font-semibold text-muted-foreground mb-4">📦 Produtos Cadastrados</div>
+        <div className="flex items-center justify-between mb-4">
+          <div className="text-sm font-semibold text-muted-foreground">📦 Produtos Cadastrados</div>
+          <div className="flex gap-2 items-center">
+            <label className="text-xs text-muted-foreground font-medium">Ordenar:</label>
+            <select
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary w-auto"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as "alpha" | "id")}
+            >
+              <option value="id">📅 Ordem de cadastro</option>
+              <option value="alpha">🔤 Nome (A-Z)</option>
+            </select>
+            <button
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono cursor-pointer hover:border-primary transition-colors"
+              onClick={() => setSortDir(d => d === "asc" ? "desc" : "asc")}
+              title={sortDir === "asc" ? "Crescente" : "Decrescente"}
+            >
+              {sortDir === "asc" ? "↑ Crescente" : "↓ Decrescente"}
+            </button>
+          </div>
+        </div>
         <table className="w-full border-collapse">
           <thead>
             <tr>
@@ -139,7 +159,7 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
             </tr>
           </thead>
           <tbody>
-            {products.map((p) => {
+            {sortedProducts.map((p) => {
               const { taxaR, lucroR, margemR, precoMin } = calcProduct(p);
               const profit = lucroR >= 0;
               return (
