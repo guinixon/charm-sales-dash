@@ -54,15 +54,39 @@ export function CashFlow({ orders }: CashFlowProps) {
     const saved = localStorage.getItem("cashflow_periodoQtd");
     return saved ? +saved : 3;
   });
+  const [despesas, setDespesas] = useState<Despesa[]>(() => {
+    const saved = localStorage.getItem("cashflow_despesas");
+    return saved ? JSON.parse(saved) : [];
+  });
+  const [novaDespesa, setNovaDespesa] = useState({ descricao: "", valor: "", data: "" });
   const [hasUnsaved, setHasUnsaved] = useState(false);
+
+  const totalDespesas = useMemo(() => despesas.reduce((s, d) => s + d.valor, 0), [despesas]);
 
   const handleSave = () => {
     localStorage.setItem("cashflow_saldoInicial", String(saldoInicial));
     localStorage.setItem("cashflow_meta", meta);
     localStorage.setItem("cashflow_periodoTipo", periodoTipo);
     localStorage.setItem("cashflow_periodoQtd", String(periodoQtd));
+    localStorage.setItem("cashflow_despesas", JSON.stringify(despesas));
     setHasUnsaved(false);
     toast({ title: "Salvo!", description: "Configurações do fluxo de caixa salvas." });
+  };
+
+  const addDespesa = () => {
+    const val = parseFloat(novaDespesa.valor);
+    if (!novaDespesa.descricao.trim() || !val || val <= 0) {
+      toast({ title: "Preencha descrição e valor", variant: "destructive" });
+      return;
+    }
+    setDespesas((prev) => [...prev, { id: crypto.randomUUID(), descricao: novaDespesa.descricao.trim(), valor: val, data: novaDespesa.data || new Date().toISOString().slice(0, 10) }]);
+    setNovaDespesa({ descricao: "", valor: "", data: "" });
+    setHasUnsaved(true);
+  };
+
+  const removeDespesa = (id: string) => {
+    setDespesas((prev) => prev.filter((d) => d.id !== id));
+    setHasUnsaved(true);
   };
 
   const { recebido, aReceber } = useMemo(() => {
