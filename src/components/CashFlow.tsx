@@ -104,7 +104,7 @@ export function CashFlow({ orders }: CashFlowProps) {
     [orders, periodoTipo]
   );
 
-  const saldoAtual = saldoInicial + recebido;
+  const saldoAtual = saldoInicial + recebido - totalDespesas;
   const saldoProjetado = saldoAtual + aReceber;
   const metaVal = parseFloat(meta) || 0;
   const faltaMeta = Math.max(0, metaVal - saldoAtual);
