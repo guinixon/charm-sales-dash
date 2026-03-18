@@ -2,6 +2,13 @@ import { useState, useMemo } from "react";
 import { type Order, fmt, calcOrderProfit } from "@/lib/data";
 import { toast } from "@/hooks/use-toast";
 
+interface Despesa {
+  id: string;
+  descricao: string;
+  valor: number;
+  data: string;
+}
+
 interface CashFlowProps {
   orders: Order[];
 }
