@@ -25,6 +25,7 @@ export interface Order {
   taxaR: number;
   dataRecebimento: string;
   statusPag: string;
+  createdAt?: string;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────

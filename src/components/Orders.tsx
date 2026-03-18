@@ -32,6 +32,9 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       let cmp = 0;
       if (sortBy === "date") {
         cmp = a.data.localeCompare(b.data);
+        if (cmp === 0 && a.createdAt && b.createdAt) {
+          cmp = a.createdAt.localeCompare(b.createdAt);
+        }
       } else {
         cmp = a.produto.localeCompare(b.produto, "pt-BR", { sensitivity: "base" });
       }
