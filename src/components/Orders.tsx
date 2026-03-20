@@ -28,6 +28,11 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
     const list = orders.filter((o) => {
       if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
       if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        const value = o[searchField]?.toLowerCase() || "";
+        if (!value.includes(term)) return false;
+      }
       return true;
     });
     list.sort((a, b) => {
