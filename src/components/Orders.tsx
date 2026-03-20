@@ -21,11 +21,18 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [filterPag, setFilterPag] = useState("Todos");
   const [sortBy, setSortBy] = useState<"date" | "alpha">("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
+  const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon">("comprador");
+  const [searchTerm, setSearchTerm] = useState("");
 
   const filtered = useMemo(() => {
     const list = orders.filter((o) => {
       if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
       if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
+      if (searchTerm) {
+        const term = searchTerm.toLowerCase();
+        const value = o[searchField]?.toLowerCase() || "";
+        if (!value.includes(term)) return false;
+      }
       return true;
     });
     list.sort((a, b) => {
@@ -41,7 +48,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       return sortDir === "asc" ? cmp : -cmp;
     });
     return list;
-  }, [orders, filterStatus, filterPag, sortBy, sortDir]);
+  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField]);
 
   const handleAdd = async () => {
     await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
@@ -72,6 +79,23 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
         >
           + Adicionar Pedido
         </button>
+        <div className="flex gap-2 items-center">
+          <select
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
+            value={searchField}
+            onChange={(e) => setSearchField(e.target.value as "comprador" | "idShopee" | "idAmazon")}
+          >
+            <option value="comprador">👤 Cliente</option>
+            <option value="idShopee">🛒 ID Shopee</option>
+            <option value="idAmazon">📦 ID Amazon</option>
+          </select>
+          <input
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary w-48"
+            placeholder="Buscar..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
         <div className="flex gap-2 ml-auto items-center">
           <div>
             <label className="text-xs text-muted-foreground mr-2 inline font-medium">Ordenar:</label>
