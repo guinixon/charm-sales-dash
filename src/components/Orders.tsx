@@ -48,7 +48,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       return sortDir === "asc" ? cmp : -cmp;
     });
     return list;
-  }, [orders, filterStatus, filterPag, sortBy, sortDir]);
+  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField]);
 
   const handleAdd = async () => {
     await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
