@@ -21,7 +21,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [filterPag, setFilterPag] = useState("Todos");
   const [sortBy, setSortBy] = useState<"date" | "alpha">("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
-  const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon">("comprador");
+  const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon" | "conta">("comprador");
   const [searchTerm, setSearchTerm] = useState("");
 
   const filtered = useMemo(() => {
@@ -83,11 +83,12 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
           <select
             className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
             value={searchField}
-            onChange={(e) => setSearchField(e.target.value as "comprador" | "idShopee" | "idAmazon")}
+            onChange={(e) => setSearchField(e.target.value as "comprador" | "idShopee" | "idAmazon" | "conta")}
           >
             <option value="comprador">👤 Cliente</option>
             <option value="idShopee">🛒 ID Shopee</option>
             <option value="idAmazon">📦 ID Amazon</option>
+            <option value="conta">🏷️ Conta</option>
           </select>
           <input
             className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary w-48"
