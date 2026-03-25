@@ -21,7 +21,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [filterPag, setFilterPag] = useState("Todos");
   const [sortBy, setSortBy] = useState<"date" | "alpha">("date");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
-  const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon">("comprador");
+  const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon" | "conta">("comprador");
   const [searchTerm, setSearchTerm] = useState("");
 
   const filtered = useMemo(() => {
