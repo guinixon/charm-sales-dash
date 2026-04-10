@@ -43,7 +43,9 @@ export const calcProduct = (p: Product) => {
   return { taxaR, lucroR, margemR, precoMin, taxaPct };
 };
 
-export const calcOrderProfit = (o: Order) => o.pago - o.custo - (o.taxaR || 0);
+const ZERO_PROFIT_STATUSES = ["Devolvido", "Cancelado", "Reembolsado"];
+export const calcOrderProfit = (o: Order) =>
+  ZERO_PROFIT_STATUSES.includes(o.status) ? 0 : o.pago - o.custo - (o.taxaR || 0);
 
 // ─── Tracking Statuses ───────────────────────────────────────────────────────
 export const TRACKING_STATUSES = [
@@ -56,6 +58,7 @@ export const TRACKING_STATUSES = [
   { value: "Tentativa Falha", label: "⚠️ Tentativa Falha", color: "text-orange-400", bg: "bg-orange-400/10", border: "border-orange-400/30" },
   { value: "Devolvido", label: "↩️ Devolvido", color: "text-destructive", bg: "bg-destructive/10", border: "border-destructive/30" },
   { value: "Cancelado", label: "🚫 Cancelado", color: "text-destructive", bg: "bg-destructive/10", border: "border-destructive/30" },
+  { value: "Reembolsado", label: "💰 Reembolsado", color: "text-destructive", bg: "bg-destructive/10", border: "border-destructive/30" },
 ];
 
 export const getTrackingStatus = (s: string) => TRACKING_STATUSES.find((t) => t.value === s) || TRACKING_STATUSES[0];
