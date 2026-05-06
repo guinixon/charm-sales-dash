@@ -209,7 +209,15 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
               const { taxaR, lucroR, margemR, precoMin } = calcProduct(p);
               const profit = lucroR >= 0;
               return (
-                <tr key={p.id} className={`hover:bg-foreground/[0.015] ${selectedId === p.id ? "bg-primary/[0.04]" : ""}`}>
+                <tr key={p.id} className={`hover:bg-foreground/[0.015] ${selectedId === p.id ? "bg-primary/[0.04]" : selectedIds.has(p.id) ? "bg-primary/[0.04]" : ""}`}>
+                  <td className="px-3.5 py-3 border-b border-border/50">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(p.id)}
+                      onChange={() => toggleSelect(p.id)}
+                      className="cursor-pointer accent-primary"
+                    />
+                  </td>
                   <td className="px-3.5 py-3 text-sm font-medium font-sans max-w-[180px] border-b border-border/50">{p.name}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{p.asin}</td>
                   <td
