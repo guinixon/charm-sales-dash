@@ -156,7 +156,17 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
       {/* Products Table */}
       <div className="bg-card border border-border rounded-xl p-5 mb-6 overflow-x-auto">
         <div className="flex items-center justify-between mb-4">
-          <div className="text-sm font-semibold text-muted-foreground">📦 Produtos Cadastrados</div>
+          <div className="flex items-center gap-3">
+            <div className="text-sm font-semibold text-muted-foreground">📦 Produtos Cadastrados</div>
+            {selectedIds.size > 0 && (
+              <button
+                className="bg-destructive/10 border border-destructive/25 text-destructive px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer hover:opacity-85"
+                onClick={() => setBulkDeleteOpen(true)}
+              >
+                🗑️ Excluir selecionados ({selectedIds.size})
+              </button>
+            )}
+          </div>
           <div className="flex gap-2 items-center">
             <label className="text-xs text-muted-foreground font-medium">Ordenar:</label>
             <select
