@@ -77,10 +77,23 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       <div className="flex gap-3 mb-5 items-center flex-wrap">
         <button
           className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85"
-          onClick={() => { setForm(EMPTY_ORDER); setShowModal(true); }}
+          onClick={() => { setForm(makeEmptyOrder()); setShowModal(true); }}
         >
           + Adicionar Pedido
         </button>
+        <div>
+          <label className="text-xs text-muted-foreground mr-2 inline font-medium">Período:</label>
+          <select
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary inline-block w-auto"
+            value={periodFilter}
+            onChange={(e) => setPeriodFilter(e.target.value as PeriodFilter)}
+          >
+            <option value="todos">Todos</option>
+            <option value="dia">📅 Dia (Hoje)</option>
+            <option value="mes">📆 Mês Atual</option>
+            <option value="ano">🗓️ Ano Atual</option>
+          </select>
+        </div>
         <div className="flex gap-2 items-center">
           <select
             className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
