@@ -98,8 +98,36 @@ export const ORDER_FIELDS: [string, keyof Order, string][] = [
   ["Data Prev. Recebimento", "dataRecebimento", "date"],
 ];
 
+export const todayISO = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+};
+
 export const EMPTY_ORDER = {
   data: "", conta: "", idShopee: "", produto: "", status: "Processando",
   rastreio: "", comprador: "", endereco: "", pago: "", idAmazon: "",
   custo: "", taxaR: "", dataRecebimento: "", statusPag: "Pendente",
+};
+
+export const makeEmptyOrder = () => ({ ...EMPTY_ORDER, data: todayISO() });
+
+export type PeriodFilter = "todos" | "dia" | "mes" | "ano";
+
+export const filterOrdersByPeriod = (orders: Order[], period: PeriodFilter): Order[] => {
+  if (period === "todos") return orders;
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = now.getMonth();
+  const d = now.getDate();
+  return orders.filter((o) => {
+    if (!o.data) return false;
+    const [oy, om, od] = o.data.split("-").map(Number);
+    if (period === "ano") return oy === y;
+    if (period === "mes") return oy === y && om === m + 1;
+    if (period === "dia") return oy === y && om === m + 1 && od === d;
+    return true;
+  });
 };
