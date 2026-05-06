@@ -71,6 +71,31 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
     setDeleteTarget(null);
   };
 
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === filtered.length && filtered.length > 0) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filtered.map((o) => o.id)));
+    }
+  };
+
+  const confirmBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    for (const id of ids) {
+      await deleteOrder(id);
+    }
+    setSelectedIds(new Set());
+    setBulkDeleteOpen(false);
+  };
+
   return (
     <div className="animate-fade-in">
       <h1 className="text-xl font-bold text-foreground mb-1">Controle de Pedidos</h1>
