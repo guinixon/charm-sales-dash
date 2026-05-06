@@ -217,7 +217,15 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
               const lucro = calcOrderProfit(o);
               const ts = getTrackingStatus(o.status);
               return (
-                <tr key={o.id} className="hover:bg-foreground/[0.015]">
+                <tr key={o.id} className={`hover:bg-foreground/[0.015] ${selectedIds.has(o.id) ? "bg-primary/[0.04]" : ""}`}>
+                  <td className="px-3.5 py-3 border-b border-border/50">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(o.id)}
+                      onChange={() => toggleSelect(o.id)}
+                      className="cursor-pointer accent-primary"
+                    />
+                  </td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.data}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono border-b border-border/50">{o.conta}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.idShopee}</td>
