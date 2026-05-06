@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { type Order, type Product, TRACKING_STATUSES, EMPTY_ORDER, fmt, calcOrderProfit, getTrackingStatus } from "@/lib/data";
+import { type Order, type Product, type PeriodFilter, TRACKING_STATUSES, EMPTY_ORDER, makeEmptyOrder, filterOrdersByPeriod, fmt, calcOrderProfit, getTrackingStatus } from "@/lib/data";
 import { ConfirmDelete } from "./ConfirmDelete";
 import { ModalOverlay } from "./ModalOverlay";
 import { OrderFormFields } from "./OrderFormFields";
@@ -23,9 +23,11 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon" | "conta">("comprador");
   const [searchTerm, setSearchTerm] = useState("");
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("todos");
 
   const filtered = useMemo(() => {
-    const list = orders.filter((o) => {
+    const periodFiltered = filterOrdersByPeriod(orders, periodFilter);
+    const list = periodFiltered.filter((o) => {
       if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
       if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
       if (searchTerm) {
@@ -48,7 +50,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       return sortDir === "asc" ? cmp : -cmp;
     });
     return list;
-  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField]);
+  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField, periodFilter]);
 
   const handleAdd = async () => {
     await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
@@ -75,10 +77,23 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       <div className="flex gap-3 mb-5 items-center flex-wrap">
         <button
           className="bg-primary text-primary-foreground px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85"
-          onClick={() => { setForm(EMPTY_ORDER); setShowModal(true); }}
+          onClick={() => { setForm(makeEmptyOrder()); setShowModal(true); }}
         >
           + Adicionar Pedido
         </button>
+        <div>
+          <label className="text-xs text-muted-foreground mr-2 inline font-medium">Período:</label>
+          <select
+            className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary inline-block w-auto"
+            value={periodFilter}
+            onChange={(e) => setPeriodFilter(e.target.value as PeriodFilter)}
+          >
+            <option value="todos">Todos</option>
+            <option value="dia">📅 Dia (Hoje)</option>
+            <option value="mes">📆 Mês Atual</option>
+            <option value="ano">🗓️ Ano Atual</option>
+          </select>
+        </div>
         <div className="flex gap-2 items-center">
           <select
             className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"

@@ -1,15 +1,22 @@
-import { useMemo } from "react";
-import { type Order, fmt, fmtPct } from "@/lib/data";
+import { useMemo, useState } from "react";
+import { type Order, type PeriodFilter, fmt, fmtPct, filterOrdersByPeriod } from "@/lib/data";
 
 interface FinancialProps {
   orders: Order[];
 }
 
 export function Financial({ orders }: FinancialProps) {
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("todos");
+
+  const filteredOrders = useMemo(
+    () => filterOrdersByPeriod(orders, periodFilter),
+    [orders, periodFilter]
+  );
+
   const stats = useMemo(() => {
     let faturado = 0, lucro = 0, taxas = 0, custos = 0;
     const byProd: Record<string, { qtd: number; fat: number; custo: number; lucro: number }> = {};
-    orders.forEach((o) => {
+    filteredOrders.forEach((o) => {
       const t = o.taxaR || 0;
       const l = o.pago - o.custo - t;
       faturado += o.pago; lucro += l; taxas += t; custos += o.custo;
@@ -19,8 +26,8 @@ export function Financial({ orders }: FinancialProps) {
       byProd[o.produto].custo += o.custo;
       byProd[o.produto].lucro += l;
     });
-    return { faturado, lucro, taxas, custos, qtd: orders.length, ticket: faturado / (orders.length || 1), margemMedia: faturado > 0 ? lucro / faturado : 0, byProd };
-  }, [orders]);
+    return { faturado, lucro, taxas, custos, qtd: filteredOrders.length, ticket: faturado / (filteredOrders.length || 1), margemMedia: faturado > 0 ? lucro / faturado : 0, byProd };
+  }, [filteredOrders]);
 
   const metricCards = [
     { label: "Total Faturado", value: fmt(stats.faturado), cls: "text-muted-foreground" },
@@ -36,6 +43,26 @@ export function Financial({ orders }: FinancialProps) {
     <div className="animate-fade-in">
       <h1 className="text-xl font-bold text-foreground mb-1">Financeiro</h1>
       <p className="text-sm text-muted-foreground mb-7">Resumo financeiro calculado automaticamente dos pedidos cadastrados</p>
+
+      <div className="flex gap-3 mb-5 items-center">
+        <label className="text-xs text-muted-foreground font-medium">Período:</label>
+        <div className="flex gap-2">
+          {([["todos", "Todos"], ["dia", "📅 Dia (Hoje)"], ["mes", "📆 Mês Atual"], ["ano", "🗓️ Ano Atual"]] as const).map(([val, lbl]) => (
+            <button
+              key={val}
+              type="button"
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-all border ${
+                periodFilter === val
+                  ? "bg-primary/10 border-primary text-primary shadow-sm"
+                  : "bg-secondary border-border text-muted-foreground"
+              }`}
+              onClick={() => setPeriodFilter(val)}
+            >
+              {lbl}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="grid grid-cols-4 gap-4 mb-7">
         {metricCards.map((m) => (
