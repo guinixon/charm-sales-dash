@@ -313,6 +313,14 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
           onCancel={() => setDeleteTarget(null)}
         />
       )}
+
+      {bulkDeleteOpen && (
+        <ConfirmDelete
+          message={<>Tem certeza que deseja excluir <strong className="text-foreground">{selectedIds.size}</strong> pedido(s) selecionado(s)? Esta ação não pode ser desfeita.</>}
+          onConfirm={confirmBulkDelete}
+          onCancel={() => setBulkDeleteOpen(false)}
+        />
+      )}
     </div>
   );
 }
