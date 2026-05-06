@@ -85,6 +85,32 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
     setDeleteTarget(null);
   };
 
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === sortedProducts.length && sortedProducts.length > 0) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(sortedProducts.map((p) => p.id)));
+    }
+  };
+
+  const confirmBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    for (const id of ids) {
+      await deleteProduct(id);
+      if (selectedId === id) setSelectedId(null);
+    }
+    setSelectedIds(new Set());
+    setBulkDeleteOpen(false);
+  };
+
   return (
     <div className="animate-fade-in">
       <h1 className="text-xl font-bold text-foreground mb-1">Calculadora de Preços</h1>
