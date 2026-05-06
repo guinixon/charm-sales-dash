@@ -29,6 +29,8 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [sortBy, setSortBy] = useState<"alpha" | "id">("id");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
   const sortedProducts = useMemo(() => {
     const list = [...products];
