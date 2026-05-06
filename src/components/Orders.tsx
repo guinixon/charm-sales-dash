@@ -26,7 +26,8 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("todos");
 
   const filtered = useMemo(() => {
-    const list = orders.filter((o) => {
+    const periodFiltered = filterOrdersByPeriod(orders, periodFilter);
+    const list = periodFiltered.filter((o) => {
       if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
       if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
       if (searchTerm) {
@@ -49,7 +50,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       return sortDir === "asc" ? cmp : -cmp;
     });
     return list;
-  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField]);
+  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField, periodFilter]);
 
   const handleAdd = async () => {
     await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
