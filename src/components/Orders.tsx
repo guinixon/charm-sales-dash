@@ -17,6 +17,8 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [form, setForm] = useState<any>(EMPTY_ORDER);
   const [editingOrder, setEditingOrder] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<Order | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [filterStatus, setFilterStatus] = useState("Todos");
   const [filterPag, setFilterPag] = useState("Todos");
   const [sortBy, setSortBy] = useState<"date" | "alpha">("date");
@@ -69,6 +71,31 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
     setDeleteTarget(null);
   };
 
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === filtered.length && filtered.length > 0) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(filtered.map((o) => o.id)));
+    }
+  };
+
+  const confirmBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    for (const id of ids) {
+      await deleteOrder(id);
+    }
+    setSelectedIds(new Set());
+    setBulkDeleteOpen(false);
+  };
+
   return (
     <div className="animate-fade-in">
       <h1 className="text-xl font-bold text-foreground mb-1">Controle de Pedidos</h1>
@@ -81,6 +108,14 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
         >
           + Adicionar Pedido
         </button>
+        {selectedIds.size > 0 && (
+          <button
+            className="bg-destructive/10 border border-destructive/25 text-destructive px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85"
+            onClick={() => setBulkDeleteOpen(true)}
+          >
+            🗑️ Excluir selecionados ({selectedIds.size})
+          </button>
+        )}
         <div>
           <label className="text-xs text-muted-foreground mr-2 inline font-medium">Período:</label>
           <select
@@ -162,6 +197,14 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
         <table className="w-full border-collapse">
           <thead>
             <tr>
+              <th className="text-left px-3.5 py-2.5 border-b border-border w-8">
+                <input
+                  type="checkbox"
+                  checked={filtered.length > 0 && selectedIds.size === filtered.length}
+                  onChange={toggleSelectAll}
+                  className="cursor-pointer accent-primary"
+                />
+              </th>
               {["Data", "Conta", "ID Shopee", "Produto", "Status", "Rastreio", "Comprador", "Pago R$", "ID Amazon", "Custo R$", "Taxa R$", "Lucro R$", "Recebimento", "Pagamento", "Ações"].map((h) => (
                 <th key={h} className="text-left px-3.5 py-2.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground border-b border-border">
                   {h}
@@ -174,7 +217,15 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
               const lucro = calcOrderProfit(o);
               const ts = getTrackingStatus(o.status);
               return (
-                <tr key={o.id} className="hover:bg-foreground/[0.015]">
+                <tr key={o.id} className={`hover:bg-foreground/[0.015] ${selectedIds.has(o.id) ? "bg-primary/[0.04]" : ""}`}>
+                  <td className="px-3.5 py-3 border-b border-border/50">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(o.id)}
+                      onChange={() => toggleSelect(o.id)}
+                      className="cursor-pointer accent-primary"
+                    />
+                  </td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.data}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono border-b border-border/50">{o.conta}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.idShopee}</td>
@@ -260,6 +311,14 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
           message={<>Tem certeza que deseja excluir o pedido <strong className="text-foreground">{deleteTarget.idShopee}</strong> de <strong className="text-foreground">{deleteTarget.comprador}</strong>? Esta ação não pode ser desfeita.</>}
           onConfirm={confirmDelete}
           onCancel={() => setDeleteTarget(null)}
+        />
+      )}
+
+      {bulkDeleteOpen && (
+        <ConfirmDelete
+          message={<>Tem certeza que deseja excluir <strong className="text-foreground">{selectedIds.size}</strong> pedido(s) selecionado(s)? Esta ação não pode ser desfeita.</>}
+          onConfirm={confirmBulkDelete}
+          onCancel={() => setBulkDeleteOpen(false)}
         />
       )}
     </div>

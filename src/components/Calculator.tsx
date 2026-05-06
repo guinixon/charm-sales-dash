@@ -29,6 +29,8 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
   const [deleteTarget, setDeleteTarget] = useState<Product | null>(null);
   const [sortBy, setSortBy] = useState<"alpha" | "id">("id");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
   const sortedProducts = useMemo(() => {
     const list = [...products];
@@ -83,6 +85,32 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
     setDeleteTarget(null);
   };
 
+  const toggleSelect = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id); else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === sortedProducts.length && sortedProducts.length > 0) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(sortedProducts.map((p) => p.id)));
+    }
+  };
+
+  const confirmBulkDelete = async () => {
+    const ids = Array.from(selectedIds);
+    for (const id of ids) {
+      await deleteProduct(id);
+      if (selectedId === id) setSelectedId(null);
+    }
+    setSelectedIds(new Set());
+    setBulkDeleteOpen(false);
+  };
+
   return (
     <div className="animate-fade-in">
       <h1 className="text-xl font-bold text-foreground mb-1">Calculadora de Preços</h1>
@@ -128,7 +156,17 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
       {/* Products Table */}
       <div className="bg-card border border-border rounded-xl p-5 mb-6 overflow-x-auto">
         <div className="flex items-center justify-between mb-4">
-          <div className="text-sm font-semibold text-muted-foreground">📦 Produtos Cadastrados</div>
+          <div className="flex items-center gap-3">
+            <div className="text-sm font-semibold text-muted-foreground">📦 Produtos Cadastrados</div>
+            {selectedIds.size > 0 && (
+              <button
+                className="bg-destructive/10 border border-destructive/25 text-destructive px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer hover:opacity-85"
+                onClick={() => setBulkDeleteOpen(true)}
+              >
+                🗑️ Excluir selecionados ({selectedIds.size})
+              </button>
+            )}
+          </div>
           <div className="flex gap-2 items-center">
             <label className="text-xs text-muted-foreground font-medium">Ordenar:</label>
             <select
@@ -151,6 +189,14 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
         <table className="w-full border-collapse">
           <thead>
             <tr>
+              <th className="text-left px-3.5 py-2.5 border-b border-border w-8">
+                <input
+                  type="checkbox"
+                  checked={sortedProducts.length > 0 && selectedIds.size === sortedProducts.length}
+                  onChange={toggleSelectAll}
+                  className="cursor-pointer accent-primary"
+                />
+              </th>
               {["Produto", "ASIN", "Fornecedor", "Venda Amazon", "Taxa Amazon", "Margem %", "Margem R$", "Preço Mín.", "Lucro/Prej.", "Ações"].map((h) => (
                 <th key={h} className="text-left px-3.5 py-2.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground border-b border-border">
                   {h}
@@ -163,7 +209,15 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
               const { taxaR, lucroR, margemR, precoMin } = calcProduct(p);
               const profit = lucroR >= 0;
               return (
-                <tr key={p.id} className={`hover:bg-foreground/[0.015] ${selectedId === p.id ? "bg-primary/[0.04]" : ""}`}>
+                <tr key={p.id} className={`hover:bg-foreground/[0.015] ${selectedId === p.id ? "bg-primary/[0.04]" : selectedIds.has(p.id) ? "bg-primary/[0.04]" : ""}`}>
+                  <td className="px-3.5 py-3 border-b border-border/50">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(p.id)}
+                      onChange={() => toggleSelect(p.id)}
+                      className="cursor-pointer accent-primary"
+                    />
+                  </td>
                   <td className="px-3.5 py-3 text-sm font-medium font-sans max-w-[180px] border-b border-border/50">{p.name}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{p.asin}</td>
                   <td
@@ -301,6 +355,14 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
           message={<>Tem certeza que deseja excluir o produto <strong className="text-foreground">{deleteTarget.name}</strong>? Esta ação não pode ser desfeita.</>}
           onConfirm={confirmDelete}
           onCancel={() => setDeleteTarget(null)}
+        />
+      )}
+
+      {bulkDeleteOpen && (
+        <ConfirmDelete
+          message={<>Tem certeza que deseja excluir <strong className="text-foreground">{selectedIds.size}</strong> produto(s) selecionado(s)? Esta ação não pode ser desfeita.</>}
+          onConfirm={confirmBulkDelete}
+          onCancel={() => setBulkDeleteOpen(false)}
         />
       )}
     </div>
