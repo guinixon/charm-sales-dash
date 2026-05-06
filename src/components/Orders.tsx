@@ -197,6 +197,14 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
         <table className="w-full border-collapse">
           <thead>
             <tr>
+              <th className="text-left px-3.5 py-2.5 border-b border-border w-8">
+                <input
+                  type="checkbox"
+                  checked={filtered.length > 0 && selectedIds.size === filtered.length}
+                  onChange={toggleSelectAll}
+                  className="cursor-pointer accent-primary"
+                />
+              </th>
               {["Data", "Conta", "ID Shopee", "Produto", "Status", "Rastreio", "Comprador", "Pago R$", "ID Amazon", "Custo R$", "Taxa R$", "Lucro R$", "Recebimento", "Pagamento", "Ações"].map((h) => (
                 <th key={h} className="text-left px-3.5 py-2.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground border-b border-border">
                   {h}
