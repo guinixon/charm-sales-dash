@@ -357,6 +357,14 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
           onCancel={() => setDeleteTarget(null)}
         />
       )}
+
+      {bulkDeleteOpen && (
+        <ConfirmDelete
+          message={<>Tem certeza que deseja excluir <strong className="text-foreground">{selectedIds.size}</strong> produto(s) selecionado(s)? Esta ação não pode ser desfeita.</>}
+          onConfirm={confirmBulkDelete}
+          onCancel={() => setBulkDeleteOpen(false)}
+        />
+      )}
     </div>
   );
 }
