@@ -108,6 +108,14 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
         >
           + Adicionar Pedido
         </button>
+        {selectedIds.size > 0 && (
+          <button
+            className="bg-destructive/10 border border-destructive/25 text-destructive px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer hover:opacity-85"
+            onClick={() => setBulkDeleteOpen(true)}
+          >
+            🗑️ Excluir selecionados ({selectedIds.size})
+          </button>
+        )}
         <div>
           <label className="text-xs text-muted-foreground mr-2 inline font-medium">Período:</label>
           <select
