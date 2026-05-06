@@ -23,6 +23,7 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon" | "conta">("comprador");
   const [searchTerm, setSearchTerm] = useState("");
+  const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("todos");
 
   const filtered = useMemo(() => {
     const list = orders.filter((o) => {
