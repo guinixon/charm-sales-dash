@@ -17,6 +17,8 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [form, setForm] = useState<any>(EMPTY_ORDER);
   const [editingOrder, setEditingOrder] = useState<any>(null);
   const [deleteTarget, setDeleteTarget] = useState<Order | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [filterStatus, setFilterStatus] = useState("Todos");
   const [filterPag, setFilterPag] = useState("Todos");
   const [sortBy, setSortBy] = useState<"date" | "alpha">("date");
