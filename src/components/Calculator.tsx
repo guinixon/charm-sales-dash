@@ -189,6 +189,14 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
         <table className="w-full border-collapse">
           <thead>
             <tr>
+              <th className="text-left px-3.5 py-2.5 border-b border-border w-8">
+                <input
+                  type="checkbox"
+                  checked={sortedProducts.length > 0 && selectedIds.size === sortedProducts.length}
+                  onChange={toggleSelectAll}
+                  className="cursor-pointer accent-primary"
+                />
+              </th>
               {["Produto", "ASIN", "Fornecedor", "Venda Amazon", "Taxa Amazon", "Margem %", "Margem R$", "Preço Mín.", "Lucro/Prej.", "Ações"].map((h) => (
                 <th key={h} className="text-left px-3.5 py-2.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground border-b border-border">
                   {h}
