@@ -11,6 +11,7 @@ const toProduct = (row: any): Product => ({
   taxaR: Number(row.taxa_r),
   link: row.link,
   asin: row.asin,
+  variacao: row.variacao ?? "",
 });
 
 const toRow = (p: Partial<Product>) => ({
@@ -20,6 +21,7 @@ const toRow = (p: Partial<Product>) => ({
   ...(p.taxaR !== undefined && { taxa_r: p.taxaR }),
   ...(p.link !== undefined && { link: p.link }),
   ...(p.asin !== undefined && { asin: p.asin }),
+  ...(p.variacao !== undefined && { variacao: p.variacao }),
 });
 
 export function useProducts() {

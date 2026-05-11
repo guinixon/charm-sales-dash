@@ -12,6 +12,7 @@ interface CalculatorProps {
 
 const PRODUCT_FIELDS: [string, string, string][] = [
   ["Nome do Produto", "name", "text"],
+  ["Variação (ex: cinza - M)", "variacao", "text"],
   ["Preço Fornecedor (R$)", "fornecedor", "number"],
   ["Preço Venda Amazon (R$)", "amazon", "number"],
   ["Taxa Amazon (R$)", "taxaR", "number"],
@@ -20,7 +21,7 @@ const PRODUCT_FIELDS: [string, string, string][] = [
 ];
 
 export function Calculator({ products, addProduct, updateProduct, deleteProduct }: CalculatorProps) {
-  const empty = { name: "", fornecedor: "", amazon: "", taxaR: "", link: "", asin: "" };
+  const empty = { name: "", variacao: "", fornecedor: "", amazon: "", taxaR: "", link: "", asin: "" };
   const [form, setForm] = useState<Record<string, string>>(empty);
   const [simMode, setSimMode] = useState<"margin" | "price">("margin");
   const [simInput, setSimInput] = useState("");
@@ -68,7 +69,7 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
 
   const handleAdd = async () => {
     if (!form.name || !form.fornecedor) return;
-    await addProduct({ name: form.name, fornecedor: +form.fornecedor, amazon: +form.amazon, taxaR: +form.taxaR, link: form.link, asin: form.asin });
+    await addProduct({ name: form.name, variacao: form.variacao, fornecedor: +form.fornecedor, amazon: +form.amazon, taxaR: +form.taxaR, link: form.link, asin: form.asin });
     setForm(empty);
   };
 
@@ -218,7 +219,10 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
                       className="cursor-pointer accent-primary"
                     />
                   </td>
-                  <td className="px-3.5 py-3 text-sm font-medium font-sans max-w-[180px] border-b border-border/50">{p.name}</td>
+                  <td className="px-3.5 py-3 text-sm font-medium font-sans max-w-[180px] border-b border-border/50">
+                    {p.name}
+                    {p.variacao && <div className="text-[11px] text-muted-foreground font-normal mt-0.5">{p.variacao}</div>}
+                  </td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{p.asin}</td>
                   <td
                     className="px-3.5 py-3 text-sm font-mono border-b border-border/50 cursor-pointer hover:text-primary transition-colors"
