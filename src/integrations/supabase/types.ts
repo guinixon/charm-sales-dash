@@ -81,6 +81,7 @@ export type Database = {
           link: string
           name: string
           taxa_r: number
+          variacao: string
         }
         Insert: {
           amazon?: number
@@ -91,6 +92,7 @@ export type Database = {
           link?: string
           name: string
           taxa_r?: number
+          variacao?: string
         }
         Update: {
           amazon?: number
@@ -101,6 +103,7 @@ export type Database = {
           link?: string
           name?: string
           taxa_r?: number
+          variacao?: string
         }
         Relationships: []
       }

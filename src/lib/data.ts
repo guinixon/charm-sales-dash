@@ -7,6 +7,7 @@ export interface Product {
   taxaR: number;
   link: string;
   asin: string;
+  variacao?: string;
 }
 
 export interface Order {
