@@ -48,7 +48,7 @@ export function CashFlow({ orders }: CashFlowProps) {
 
   const [saldoInicial, setSaldoInicial] = useState(() => {
     const saved = localStorage.getItem(k("saldoInicial"));
-    return saved ? +saved : 5000;
+    return saved !== null ? +saved : 0;
   });
   const [meta, setMeta] = useState(() => localStorage.getItem(k("meta")) || "");
   const [periodoTipo, setPeriodoTipo] = useState<"dia" | "mes" | "ano">(() => {
