@@ -18,6 +18,7 @@ const Index = () => {
   const [section, setSection] = useState("calculator");
   const { products, loading: loadingProducts, addProduct, updateProduct, deleteProduct } = useProducts();
   const { orders, loading: loadingOrders, addOrder, updateOrder, deleteOrder } = useOrders();
+  const { displayName, signOut } = useAuth();
 
   return (
     <div className="flex min-h-screen bg-background font-sans text-foreground">
