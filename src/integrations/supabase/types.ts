@@ -32,6 +32,7 @@ export type Database = {
           status: string
           status_pag: string
           taxa_r: number
+          user_id: string | null
         }
         Insert: {
           comprador?: string
@@ -50,6 +51,7 @@ export type Database = {
           status?: string
           status_pag?: string
           taxa_r?: number
+          user_id?: string | null
         }
         Update: {
           comprador?: string
@@ -68,6 +70,7 @@ export type Database = {
           status?: string
           status_pag?: string
           taxa_r?: number
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -81,6 +84,7 @@ export type Database = {
           link: string
           name: string
           taxa_r: number
+          user_id: string | null
           variacao: string
         }
         Insert: {
@@ -92,6 +96,7 @@ export type Database = {
           link?: string
           name: string
           taxa_r?: number
+          user_id?: string | null
           variacao?: string
         }
         Update: {
@@ -103,7 +108,32 @@ export type Database = {
           link?: string
           name?: string
           taxa_r?: number
+          user_id?: string | null
           variacao?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
