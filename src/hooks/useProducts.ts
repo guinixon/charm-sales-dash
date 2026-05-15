@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Product } from "@/lib/data";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
 
 const toProduct = (row: any): Product => ({
   id: row.id,
