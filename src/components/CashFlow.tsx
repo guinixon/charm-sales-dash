@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { type Order, fmt, calcOrderProfit } from "@/lib/data";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Despesa {
   id: string;
