@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useOrders } from "@/hooks/useOrders";
+import { useAuth } from "@/hooks/useAuth";
 import { Calculator } from "@/components/Calculator";
 import { Orders } from "@/components/Orders";
 import { Financial } from "@/components/Financial";
