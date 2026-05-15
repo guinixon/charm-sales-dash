@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Order } from "@/lib/data";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/useAuth";
 
 const toOrder = (row: any): Order => ({
   id: row.id,
@@ -40,20 +41,23 @@ const toRow = (o: Partial<Order>) => ({
 });
 
 export function useOrders() {
+  const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchOrders = useCallback(async () => {
+    if (!user) { setOrders([]); setLoading(false); return; }
     const { data, error } = await supabase.from("orders").select("*").order("id");
     if (error) { toast.error("Erro ao carregar pedidos"); return; }
     setOrders((data || []).map(toOrder));
     setLoading(false);
-  }, []);
+  }, [user]);
 
   useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
   const addOrder = async (o: Omit<Order, "id">) => {
-    const { error } = await supabase.from("orders").insert(toRow(o));
+    if (!user) return;
+    const { error } = await supabase.from("orders").insert({ ...toRow(o), user_id: user.id });
     if (error) { toast.error("Erro ao adicionar pedido"); return; }
     toast.success("Pedido adicionado!");
     fetchOrders();

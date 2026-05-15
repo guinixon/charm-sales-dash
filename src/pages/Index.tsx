@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useProducts } from "@/hooks/useProducts";
 import { useOrders } from "@/hooks/useOrders";
+import { useAuth } from "@/hooks/useAuth";
 import { Calculator } from "@/components/Calculator";
 import { Orders } from "@/components/Orders";
 import { Financial } from "@/components/Financial";
@@ -17,6 +18,7 @@ const Index = () => {
   const [section, setSection] = useState("calculator");
   const { products, loading: loadingProducts, addProduct, updateProduct, deleteProduct } = useProducts();
   const { orders, loading: loadingOrders, addOrder, updateOrder, deleteOrder } = useOrders();
+  const { displayName, signOut } = useAuth();
 
   return (
     <div className="flex min-h-screen bg-background font-sans text-foreground">
@@ -45,11 +47,19 @@ const Index = () => {
             );
           })}
         </nav>
-        <div className="px-5 py-4 border-t border-border">
-          <div className="text-[10px] text-muted-foreground/30 tracking-[0.06em]">
-            AMAZON · SHOPEE<br />
-            <span className="text-primary">● </span>Sistema Ativo
+        <div className="px-4 py-4 border-t border-border space-y-3">
+          <div className="px-1">
+            <div className="text-[11px] text-foreground font-semibold truncate">{displayName}</div>
+            <div className="text-[10px] text-muted-foreground/50 tracking-[0.06em]">
+              <span className="text-primary">● </span>Sistema Ativo
+            </div>
           </div>
+          <button
+            onClick={signOut}
+            className="w-full text-[12px] py-2 rounded-lg border border-border text-muted-foreground hover:text-destructive hover:border-destructive/40 transition-colors"
+          >
+            ⎋ Sair
+          </button>
         </div>
       </div>
 

@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import { type Order, fmt, calcOrderProfit } from "@/lib/data";
 import { toast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 
 interface Despesa {
   id: string;
@@ -42,20 +43,23 @@ function formatPeriodLabel(period: string, tipo: "dia" | "mes" | "ano") {
 }
 
 export function CashFlow({ orders }: CashFlowProps) {
+  const { user } = useAuth();
+  const k = (key: string) => `cashflow_${user?.id ?? "anon"}_${key}`;
+
   const [saldoInicial, setSaldoInicial] = useState(() => {
-    const saved = localStorage.getItem("cashflow_saldoInicial");
+    const saved = localStorage.getItem(k("saldoInicial"));
     return saved ? +saved : 5000;
   });
-  const [meta, setMeta] = useState(() => localStorage.getItem("cashflow_meta") || "");
+  const [meta, setMeta] = useState(() => localStorage.getItem(k("meta")) || "");
   const [periodoTipo, setPeriodoTipo] = useState<"dia" | "mes" | "ano">(() => {
-    return (localStorage.getItem("cashflow_periodoTipo") as "dia" | "mes" | "ano") || "mes";
+    return (localStorage.getItem(k("periodoTipo")) as "dia" | "mes" | "ano") || "mes";
   });
   const [periodoQtd, setPeriodoQtd] = useState(() => {
-    const saved = localStorage.getItem("cashflow_periodoQtd");
+    const saved = localStorage.getItem(k("periodoQtd"));
     return saved ? +saved : 3;
   });
   const [despesas, setDespesas] = useState<Despesa[]>(() => {
-    const saved = localStorage.getItem("cashflow_despesas");
+    const saved = localStorage.getItem(k("despesas"));
     return saved ? JSON.parse(saved) : [];
   });
   const [novaDespesa, setNovaDespesa] = useState({ descricao: "", valor: "", data: "" });
@@ -64,11 +68,11 @@ export function CashFlow({ orders }: CashFlowProps) {
   const totalDespesas = useMemo(() => despesas.reduce((s, d) => s + d.valor, 0), [despesas]);
 
   const handleSave = () => {
-    localStorage.setItem("cashflow_saldoInicial", String(saldoInicial));
-    localStorage.setItem("cashflow_meta", meta);
-    localStorage.setItem("cashflow_periodoTipo", periodoTipo);
-    localStorage.setItem("cashflow_periodoQtd", String(periodoQtd));
-    localStorage.setItem("cashflow_despesas", JSON.stringify(despesas));
+    localStorage.setItem(k("saldoInicial"), String(saldoInicial));
+    localStorage.setItem(k("meta"), meta);
+    localStorage.setItem(k("periodoTipo"), periodoTipo);
+    localStorage.setItem(k("periodoQtd"), String(periodoQtd));
+    localStorage.setItem(k("despesas"), JSON.stringify(despesas));
     setHasUnsaved(false);
     toast({ title: "Salvo!", description: "Configurações do fluxo de caixa salvas." });
   };
