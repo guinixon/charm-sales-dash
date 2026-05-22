@@ -16,6 +16,8 @@ const PRODUCT_FIELDS: [string, string, string][] = [
   ["Preço Fornecedor (R$)", "fornecedor", "number"],
   ["Preço Venda Amazon (R$)", "amazon", "number"],
   ["Taxa Amazon (R$)", "taxaR", "number"],
+  ["Frete Amazon Recebido (R$)", "freteAmazon", "number"],
+  ["Frete Shopee Pago (R$)", "freteShopee", "number"],
   ["Link do Fornecedor", "link", "text"],
   ["ASIN", "asin", "text"],
 ];
