@@ -8,6 +8,8 @@ export interface Product {
   link: string;
   asin: string;
   variacao?: string;
+  freteAmazon?: number;
+  freteShopee?: number;
 }
 
 export interface Order {
