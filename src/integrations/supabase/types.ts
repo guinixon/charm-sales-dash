@@ -83,6 +83,8 @@ export type Database = {
           asin: string
           created_at: string
           fornecedor: number
+          frete_amazon: number
+          frete_shopee: number
           id: number
           link: string
           name: string
@@ -95,6 +97,8 @@ export type Database = {
           asin?: string
           created_at?: string
           fornecedor?: number
+          frete_amazon?: number
+          frete_shopee?: number
           id?: never
           link?: string
           name: string
@@ -107,6 +111,8 @@ export type Database = {
           asin?: string
           created_at?: string
           fornecedor?: number
+          frete_amazon?: number
+          frete_shopee?: number
           id?: never
           link?: string
           name?: string
