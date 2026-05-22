@@ -7,10 +7,12 @@ interface FinancialProps {
 
 export function Financial({ orders }: FinancialProps) {
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("todos");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const filteredOrders = useMemo(
-    () => filterOrdersByPeriod(orders, periodFilter),
-    [orders, periodFilter]
+    () => filterOrdersByPeriod(orders, periodFilter, dateFrom, dateTo),
+    [orders, periodFilter, dateFrom, dateTo]
   );
 
   const stats = useMemo(() => {
