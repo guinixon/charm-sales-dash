@@ -71,13 +71,13 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
 
   const handleAdd = async () => {
     if (!form.name || !form.fornecedor) return;
-    await addProduct({ name: form.name, variacao: form.variacao, fornecedor: +form.fornecedor, amazon: +form.amazon, taxaR: +form.taxaR, link: form.link, asin: form.asin });
+    await addProduct({ name: form.name, variacao: form.variacao, fornecedor: +form.fornecedor, amazon: +form.amazon, taxaR: +form.taxaR, freteAmazon: +form.freteAmazon, freteShopee: +form.freteShopee, link: form.link, asin: form.asin });
     setForm(empty);
   };
 
   const saveEdit = async () => {
     if (!editingProduct.name || !editingProduct.fornecedor) return;
-    await updateProduct({ ...editingProduct, fornecedor: +editingProduct.fornecedor, amazon: +editingProduct.amazon, taxaR: +editingProduct.taxaR });
+    await updateProduct({ ...editingProduct, fornecedor: +editingProduct.fornecedor, amazon: +editingProduct.amazon, taxaR: +editingProduct.taxaR, freteAmazon: +editingProduct.freteAmazon, freteShopee: +editingProduct.freteShopee });
     setEditingProduct(null);
   };
 
