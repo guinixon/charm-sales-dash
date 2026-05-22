@@ -20,6 +20,7 @@ const toOrder = (row: any): Order => ({
   taxaR: Number(row.taxa_r),
   dataRecebimento: row.data_recebimento,
   statusPag: row.status_pag,
+  quantidade: row.quantidade ?? 1,
   createdAt: row.created_at,
 });
 
@@ -38,6 +39,7 @@ const toRow = (o: Partial<Order>) => ({
   ...(o.taxaR !== undefined && { taxa_r: o.taxaR }),
   ...(o.dataRecebimento !== undefined && { data_recebimento: o.dataRecebimento }),
   ...(o.statusPag !== undefined && { status_pag: o.statusPag }),
+  ...(o.quantidade !== undefined && { quantidade: o.quantidade }),
 });
 
 export function useOrders() {
