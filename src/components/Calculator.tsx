@@ -326,7 +326,7 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
             <div className="text-lg font-bold">✏️ Editar Produto</div>
             <button className="bg-transparent border-none text-muted-foreground cursor-pointer text-xl" onClick={() => setEditingProduct(null)}>✕</button>
           </div>
-          <div className="grid grid-cols-6 gap-3.5">
+          <div className="grid grid-cols-3 gap-3.5">
             {PRODUCT_FIELDS.map(([label, key, type]) => {
               const isTaxa = key === "taxaR";
               const taxaPctHint =
