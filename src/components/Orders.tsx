@@ -249,7 +249,12 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.data}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono border-b border-border/50">{o.conta}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.idShopee}</td>
-                  <td className="px-3.5 py-3 text-xs font-sans max-w-[140px] border-b border-border/50">{o.produto}</td>
+                  <td className="px-3.5 py-3 text-xs font-sans max-w-[160px] border-b border-border/50">
+                    {o.produto}
+                    {o.quantidade && o.quantidade > 1 && (
+                      <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-mono font-semibold">×{o.quantidade}</span>
+                    )}
+                  </td>
                   <td className="px-3.5 py-3 border-b border-border/50">
                     <select
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border outline-none cursor-pointer ${ts.bg} ${ts.color} ${ts.border}`}
