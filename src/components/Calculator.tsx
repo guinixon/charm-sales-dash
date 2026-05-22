@@ -122,7 +122,7 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
       {/* Add Product Form */}
       <div className="bg-card border border-border rounded-xl p-5 mb-6">
         <div className="text-sm font-semibold text-muted-foreground mb-4">➕ Novo Produto</div>
-        <div className="grid grid-cols-6 gap-3 mb-3">
+        <div className="grid grid-cols-3 gap-3 mb-3">
           {PRODUCT_FIELDS.map(([label, key, type]) => {
             const isTaxa = key === "taxaR";
             const taxaPctHint =
@@ -200,7 +200,7 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
                   className="cursor-pointer accent-primary"
                 />
               </th>
-              {["Produto", "ASIN", "Fornecedor", "Venda Amazon", "Taxa Amazon", "Margem %", "Margem R$", "Preço Mín.", "Lucro/Prej.", "Ações"].map((h) => (
+              {["Produto", "ASIN", "Fornec.", "Venda", "Taxa Amz.", "Frete Amz.", "Frete Shp.", "Margem %", "Margem R$", "Preço Mín.", "Lucro/Prej.", "Ações"].map((h) => (
                 <th key={h} className="text-left px-3.5 py-2.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground border-b border-border">
                   {h}
                 </th>
@@ -245,6 +245,8 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
                       {p.amazon > 0 ? ((taxaR / p.amazon) * 100).toFixed(2) + "%" : "—"}
                     </div>
                   </td>
+                  <td className="px-3.5 py-3 text-sm font-mono text-muted-foreground border-b border-border/50">{fmt(p.freteAmazon || 0)}</td>
+                  <td className="px-3.5 py-3 text-sm font-mono text-muted-foreground border-b border-border/50">{fmt(p.freteShopee || 0)}</td>
                   <td className={`px-3.5 py-3 text-sm font-mono border-b border-border/50 ${profit ? "text-profit" : "text-loss"}`}>{fmtPct(margemR)}</td>
                   <td className={`px-3.5 py-3 text-sm font-mono border-b border-border/50 ${profit ? "text-profit" : "text-loss"}`}>{fmt(lucroR)}</td>
                   <td className="px-3.5 py-3 text-sm font-mono text-warning border-b border-border/50">{fmt(precoMin)}</td>
