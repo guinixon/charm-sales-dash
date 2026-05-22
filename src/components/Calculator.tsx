@@ -23,7 +23,7 @@ const PRODUCT_FIELDS: [string, string, string][] = [
 ];
 
 export function Calculator({ products, addProduct, updateProduct, deleteProduct }: CalculatorProps) {
-  const empty = { name: "", variacao: "", fornecedor: "", amazon: "", taxaR: "", link: "", asin: "" };
+  const empty = { name: "", variacao: "", fornecedor: "", amazon: "", taxaR: "", freteAmazon: "", freteShopee: "", link: "", asin: "" };
   const [form, setForm] = useState<Record<string, string>>(empty);
   const [simMode, setSimMode] = useState<"margin" | "price">("margin");
   const [simInput, setSimInput] = useState("");
