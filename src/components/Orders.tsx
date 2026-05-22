@@ -129,8 +129,26 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
             <option value="dia">📅 Dia (Hoje)</option>
             <option value="mes">📆 Mês Atual</option>
             <option value="ano">🗓️ Ano Atual</option>
+            <option value="personalizado">🗂️ Personalizado</option>
           </select>
         </div>
+        {periodFilter === "personalizado" && (
+          <div className="flex gap-2 items-center">
+            <input
+              type="date"
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+            <span className="text-muted-foreground text-xs">até</span>
+            <input
+              type="date"
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+          </div>
+        )}
         <div className="flex gap-2 items-center">
           <select
             className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
