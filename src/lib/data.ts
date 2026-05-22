@@ -26,6 +26,7 @@ export interface Order {
   taxaR: number;
   dataRecebimento: string;
   statusPag: string;
+  quantidade?: number;
   createdAt?: string;
 }
 
@@ -110,14 +111,19 @@ export const todayISO = () => {
 export const EMPTY_ORDER = {
   data: "", conta: "", idShopee: "", produto: "", status: "Processando",
   rastreio: "", comprador: "", endereco: "", pago: "", idAmazon: "",
-  custo: "", taxaR: "", dataRecebimento: "", statusPag: "Pendente",
+  custo: "", taxaR: "", dataRecebimento: "", statusPag: "Pendente", quantidade: 1,
 };
 
 export const makeEmptyOrder = () => ({ ...EMPTY_ORDER, data: todayISO() });
 
-export type PeriodFilter = "todos" | "dia" | "mes" | "ano";
+export type PeriodFilter = "todos" | "dia" | "mes" | "ano" | "personalizado";
 
-export const filterOrdersByPeriod = (orders: Order[], period: PeriodFilter): Order[] => {
+export const filterOrdersByPeriod = (
+  orders: Order[],
+  period: PeriodFilter,
+  from?: string,
+  to?: string,
+): Order[] => {
   if (period === "todos") return orders;
   const now = new Date();
   const y = now.getFullYear();
@@ -125,6 +131,11 @@ export const filterOrdersByPeriod = (orders: Order[], period: PeriodFilter): Ord
   const d = now.getDate();
   return orders.filter((o) => {
     if (!o.data) return false;
+    if (period === "personalizado") {
+      if (from && o.data < from) return false;
+      if (to && o.data > to) return false;
+      return true;
+    }
     const [oy, om, od] = o.data.split("-").map(Number);
     if (period === "ano") return oy === y;
     if (period === "mes") return oy === y && om === m + 1;

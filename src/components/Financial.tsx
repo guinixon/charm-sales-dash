@@ -7,10 +7,12 @@ interface FinancialProps {
 
 export function Financial({ orders }: FinancialProps) {
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("todos");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const filteredOrders = useMemo(
-    () => filterOrdersByPeriod(orders, periodFilter),
-    [orders, periodFilter]
+    () => filterOrdersByPeriod(orders, periodFilter, dateFrom, dateTo),
+    [orders, periodFilter, dateFrom, dateTo]
   );
 
   const stats = useMemo(() => {
@@ -44,10 +46,10 @@ export function Financial({ orders }: FinancialProps) {
       <h1 className="text-xl font-bold text-foreground mb-1">Financeiro</h1>
       <p className="text-sm text-muted-foreground mb-7">Resumo financeiro calculado automaticamente dos pedidos cadastrados</p>
 
-      <div className="flex gap-3 mb-5 items-center">
+      <div className="flex gap-3 mb-5 items-center flex-wrap">
         <label className="text-xs text-muted-foreground font-medium">Período:</label>
         <div className="flex gap-2">
-          {([["todos", "Todos"], ["dia", "📅 Dia (Hoje)"], ["mes", "📆 Mês Atual"], ["ano", "🗓️ Ano Atual"]] as const).map(([val, lbl]) => (
+          {([["todos", "Todos"], ["dia", "📅 Dia (Hoje)"], ["mes", "📆 Mês Atual"], ["ano", "🗓️ Ano Atual"], ["personalizado", "🗂️ Personalizado"]] as const).map(([val, lbl]) => (
             <button
               key={val}
               type="button"
@@ -62,6 +64,23 @@ export function Financial({ orders }: FinancialProps) {
             </button>
           ))}
         </div>
+        {periodFilter === "personalizado" && (
+          <div className="flex gap-2 items-center">
+            <input
+              type="date"
+              className="bg-secondary border border-border rounded-lg px-3 py-1.5 text-foreground text-xs font-mono outline-none focus:border-primary"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+            <span className="text-muted-foreground text-xs">até</span>
+            <input
+              type="date"
+              className="bg-secondary border border-border rounded-lg px-3 py-1.5 text-foreground text-xs font-mono outline-none focus:border-primary"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+          </div>
+        )}
       </div>
 
       <div className="grid grid-cols-4 gap-4 mb-7">

@@ -26,9 +26,11 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon" | "conta">("comprador");
   const [searchTerm, setSearchTerm] = useState("");
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("todos");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const filtered = useMemo(() => {
-    const periodFiltered = filterOrdersByPeriod(orders, periodFilter);
+    const periodFiltered = filterOrdersByPeriod(orders, periodFilter, dateFrom, dateTo);
     const list = periodFiltered.filter((o) => {
       if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
       if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
@@ -52,16 +54,16 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       return sortDir === "asc" ? cmp : -cmp;
     });
     return list;
-  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField, periodFilter]);
+  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField, periodFilter, dateFrom, dateTo]);
 
   const handleAdd = async () => {
-    await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
+    await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR, quantidade: Math.max(1, Number(form.quantidade) || 1) } as Omit<Order, "id">);
     setForm(EMPTY_ORDER);
     setShowModal(false);
   };
 
   const saveEdit = async () => {
-    await updateOrder({ ...editingOrder, pago: +editingOrder.pago, custo: +editingOrder.custo, taxaR: +editingOrder.taxaR });
+    await updateOrder({ ...editingOrder, pago: +editingOrder.pago, custo: +editingOrder.custo, taxaR: +editingOrder.taxaR, quantidade: Math.max(1, Number(editingOrder.quantidade) || 1) });
     setEditingOrder(null);
   };
 
@@ -127,8 +129,26 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
             <option value="dia">📅 Dia (Hoje)</option>
             <option value="mes">📆 Mês Atual</option>
             <option value="ano">🗓️ Ano Atual</option>
+            <option value="personalizado">🗂️ Personalizado</option>
           </select>
         </div>
+        {periodFilter === "personalizado" && (
+          <div className="flex gap-2 items-center">
+            <input
+              type="date"
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
+              value={dateFrom}
+              onChange={(e) => setDateFrom(e.target.value)}
+            />
+            <span className="text-muted-foreground text-xs">até</span>
+            <input
+              type="date"
+              className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
+              value={dateTo}
+              onChange={(e) => setDateTo(e.target.value)}
+            />
+          </div>
+        )}
         <div className="flex gap-2 items-center">
           <select
             className="bg-secondary border border-border rounded-lg px-3 py-2 text-foreground text-sm font-mono outline-none focus:border-primary"
@@ -229,7 +249,12 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.data}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono border-b border-border/50">{o.conta}</td>
                   <td className="px-3.5 py-3 text-[11px] font-mono text-muted-foreground border-b border-border/50">{o.idShopee}</td>
-                  <td className="px-3.5 py-3 text-xs font-sans max-w-[140px] border-b border-border/50">{o.produto}</td>
+                  <td className="px-3.5 py-3 text-xs font-sans max-w-[160px] border-b border-border/50">
+                    {o.produto}
+                    {o.quantidade && o.quantidade > 1 && (
+                      <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-primary/10 text-primary text-[10px] font-mono font-semibold">×{o.quantidade}</span>
+                    )}
+                  </td>
                   <td className="px-3.5 py-3 border-b border-border/50">
                     <select
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border outline-none cursor-pointer ${ts.bg} ${ts.color} ${ts.border}`}

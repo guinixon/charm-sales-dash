@@ -28,6 +28,7 @@ export type Database = {
           id_shopee: string
           pago: number
           produto: string
+          quantidade: number
           rastreio: string
           status: string
           status_pag: string
@@ -47,6 +48,7 @@ export type Database = {
           id_shopee?: string
           pago?: number
           produto?: string
+          quantidade?: number
           rastreio?: string
           status?: string
           status_pag?: string
@@ -66,6 +68,7 @@ export type Database = {
           id_shopee?: string
           pago?: number
           produto?: string
+          quantidade?: number
           rastreio?: string
           status?: string
           status_pag?: string
