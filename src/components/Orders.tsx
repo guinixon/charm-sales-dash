@@ -26,9 +26,11 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
   const [searchField, setSearchField] = useState<"comprador" | "idShopee" | "idAmazon" | "conta">("comprador");
   const [searchTerm, setSearchTerm] = useState("");
   const [periodFilter, setPeriodFilter] = useState<PeriodFilter>("todos");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
 
   const filtered = useMemo(() => {
-    const periodFiltered = filterOrdersByPeriod(orders, periodFilter);
+    const periodFiltered = filterOrdersByPeriod(orders, periodFilter, dateFrom, dateTo);
     const list = periodFiltered.filter((o) => {
       if (filterStatus !== "Todos" && o.status !== filterStatus) return false;
       if (filterPag !== "Todos" && o.statusPag !== filterPag) return false;
@@ -52,16 +54,16 @@ export function Orders({ orders, addOrder, updateOrder, deleteOrder, products }:
       return sortDir === "asc" ? cmp : -cmp;
     });
     return list;
-  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField, periodFilter]);
+  }, [orders, filterStatus, filterPag, sortBy, sortDir, searchTerm, searchField, periodFilter, dateFrom, dateTo]);
 
   const handleAdd = async () => {
-    await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR } as Omit<Order, "id">);
+    await addOrder({ ...form, pago: +form.pago, custo: +form.custo, taxaR: +form.taxaR, quantidade: Math.max(1, Number(form.quantidade) || 1) } as Omit<Order, "id">);
     setForm(EMPTY_ORDER);
     setShowModal(false);
   };
 
   const saveEdit = async () => {
-    await updateOrder({ ...editingOrder, pago: +editingOrder.pago, custo: +editingOrder.custo, taxaR: +editingOrder.taxaR });
+    await updateOrder({ ...editingOrder, pago: +editingOrder.pago, custo: +editingOrder.custo, taxaR: +editingOrder.taxaR, quantidade: Math.max(1, Number(editingOrder.quantidade) || 1) });
     setEditingOrder(null);
   };
 
