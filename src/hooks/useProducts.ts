@@ -13,6 +13,8 @@ const toProduct = (row: any): Product => ({
   link: row.link,
   asin: row.asin,
   variacao: row.variacao ?? "",
+  freteAmazon: row.frete_amazon != null ? Number(row.frete_amazon) : 0,
+  freteShopee: row.frete_shopee != null ? Number(row.frete_shopee) : 0,
 });
 
 const toRow = (p: Partial<Product>) => ({
@@ -23,6 +25,8 @@ const toRow = (p: Partial<Product>) => ({
   ...(p.link !== undefined && { link: p.link }),
   ...(p.asin !== undefined && { asin: p.asin }),
   ...(p.variacao !== undefined && { variacao: p.variacao }),
+  ...(p.freteAmazon !== undefined && { frete_amazon: p.freteAmazon }),
+  ...(p.freteShopee !== undefined && { frete_shopee: p.freteShopee }),
 });
 
 export function useProducts() {

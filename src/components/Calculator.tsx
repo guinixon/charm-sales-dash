@@ -16,12 +16,14 @@ const PRODUCT_FIELDS: [string, string, string][] = [
   ["Preço Fornecedor (R$)", "fornecedor", "number"],
   ["Preço Venda Amazon (R$)", "amazon", "number"],
   ["Taxa Amazon (R$)", "taxaR", "number"],
+  ["Frete Amazon Recebido (R$)", "freteAmazon", "number"],
+  ["Frete Shopee Pago (R$)", "freteShopee", "number"],
   ["Link do Fornecedor", "link", "text"],
   ["ASIN", "asin", "text"],
 ];
 
 export function Calculator({ products, addProduct, updateProduct, deleteProduct }: CalculatorProps) {
-  const empty = { name: "", variacao: "", fornecedor: "", amazon: "", taxaR: "", link: "", asin: "" };
+  const empty = { name: "", variacao: "", fornecedor: "", amazon: "", taxaR: "", freteAmazon: "", freteShopee: "", link: "", asin: "" };
   const [form, setForm] = useState<Record<string, string>>(empty);
   const [simMode, setSimMode] = useState<"margin" | "price">("margin");
   const [simInput, setSimInput] = useState("");
@@ -69,13 +71,13 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
 
   const handleAdd = async () => {
     if (!form.name || !form.fornecedor) return;
-    await addProduct({ name: form.name, variacao: form.variacao, fornecedor: +form.fornecedor, amazon: +form.amazon, taxaR: +form.taxaR, link: form.link, asin: form.asin });
+    await addProduct({ name: form.name, variacao: form.variacao, fornecedor: +form.fornecedor, amazon: +form.amazon, taxaR: +form.taxaR, freteAmazon: +form.freteAmazon, freteShopee: +form.freteShopee, link: form.link, asin: form.asin });
     setForm(empty);
   };
 
   const saveEdit = async () => {
     if (!editingProduct.name || !editingProduct.fornecedor) return;
-    await updateProduct({ ...editingProduct, fornecedor: +editingProduct.fornecedor, amazon: +editingProduct.amazon, taxaR: +editingProduct.taxaR });
+    await updateProduct({ ...editingProduct, fornecedor: +editingProduct.fornecedor, amazon: +editingProduct.amazon, taxaR: +editingProduct.taxaR, freteAmazon: +editingProduct.freteAmazon, freteShopee: +editingProduct.freteShopee });
     setEditingProduct(null);
   };
 
@@ -120,7 +122,7 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
       {/* Add Product Form */}
       <div className="bg-card border border-border rounded-xl p-5 mb-6">
         <div className="text-sm font-semibold text-muted-foreground mb-4">➕ Novo Produto</div>
-        <div className="grid grid-cols-6 gap-3 mb-3">
+        <div className="grid grid-cols-3 gap-3 mb-3">
           {PRODUCT_FIELDS.map(([label, key, type]) => {
             const isTaxa = key === "taxaR";
             const taxaPctHint =
@@ -198,7 +200,7 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
                   className="cursor-pointer accent-primary"
                 />
               </th>
-              {["Produto", "ASIN", "Fornecedor", "Venda Amazon", "Taxa Amazon", "Margem %", "Margem R$", "Preço Mín.", "Lucro/Prej.", "Ações"].map((h) => (
+              {["Produto", "ASIN", "Fornec.", "Venda", "Taxa Amz.", "Frete Amz.", "Frete Shp.", "Margem %", "Margem R$", "Preço Mín.", "Lucro/Prej.", "Ações"].map((h) => (
                 <th key={h} className="text-left px-3.5 py-2.5 text-[11px] font-semibold tracking-wider uppercase text-muted-foreground border-b border-border">
                   {h}
                 </th>
@@ -243,6 +245,8 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
                       {p.amazon > 0 ? ((taxaR / p.amazon) * 100).toFixed(2) + "%" : "—"}
                     </div>
                   </td>
+                  <td className="px-3.5 py-3 text-sm font-mono text-muted-foreground border-b border-border/50">{fmt(p.freteAmazon || 0)}</td>
+                  <td className="px-3.5 py-3 text-sm font-mono text-muted-foreground border-b border-border/50">{fmt(p.freteShopee || 0)}</td>
                   <td className={`px-3.5 py-3 text-sm font-mono border-b border-border/50 ${profit ? "text-profit" : "text-loss"}`}>{fmtPct(margemR)}</td>
                   <td className={`px-3.5 py-3 text-sm font-mono border-b border-border/50 ${profit ? "text-profit" : "text-loss"}`}>{fmt(lucroR)}</td>
                   <td className="px-3.5 py-3 text-sm font-mono text-warning border-b border-border/50">{fmt(precoMin)}</td>
@@ -322,7 +326,7 @@ export function Calculator({ products, addProduct, updateProduct, deleteProduct 
             <div className="text-lg font-bold">✏️ Editar Produto</div>
             <button className="bg-transparent border-none text-muted-foreground cursor-pointer text-xl" onClick={() => setEditingProduct(null)}>✕</button>
           </div>
-          <div className="grid grid-cols-6 gap-3.5">
+          <div className="grid grid-cols-3 gap-3.5">
             {PRODUCT_FIELDS.map(([label, key, type]) => {
               const isTaxa = key === "taxaR";
               const taxaPctHint =
