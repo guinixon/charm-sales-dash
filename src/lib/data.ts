@@ -26,6 +26,7 @@ export interface Order {
   taxaR: number;
   dataRecebimento: string;
   statusPag: string;
+  quantidade?: number;
   createdAt?: string;
 }
 
